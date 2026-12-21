@@ -7,7 +7,7 @@ name = "urban-project-watcher"
 version = "0.1.0"
 description = "Watch municipal urban planning announcements, map them and get notified about new projects near you."
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

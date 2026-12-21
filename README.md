@@ -201,4 +201,8 @@ The scraper identifies itself with an explicit `User-Agent`. It follows the craw
 
 ## License
 
-MIT
+Copyright (C) 2026 Gamax42
+
+Urban Project Watcher is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It comes with no warranty. See [LICENSE](LICENSE) for the full text.
+
+The libraries in `upw/web/static/vendor/` (Leaflet, Leaflet.markercluster, htmx and Pico CSS) keep their own licenses.
