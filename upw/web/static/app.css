@@ -1,0 +1,253 @@
+/* Urban Project Watcher: small additions on top of Pico CSS. */
+/* Nature palette: leaf green primary, earthy state colours. Same selectors as Pico's own
+   theme blocks, loaded later, so these win in light, dark and "follow the system" modes. */
+:root {
+  /* One clearly different colour per state: leaf, sky, stone, brick (and ochre for unknown). */
+  --upw-ongoing: #3f8f3a; --upw-upcoming: #2f7fbf; --upw-ended: #7a7f86; --upw-removed: #a8432f;
+  --upw-unknown: #c08a1e;
+  --upw-warning: #c2410c; --upw-new: #6b8e23;
+}
+:root:not([data-theme=dark]), [data-theme=light] {
+  --pico-background-color: #fbfcf7;
+  --pico-color: #2b3326;
+  --pico-muted-color: #6b7363;
+  --pico-muted-border-color: #e3e8dc;
+  --pico-primary: #2f6f2c;
+  --pico-primary-background: #3a7d34;
+  --pico-primary-border: var(--pico-primary-background);
+  --pico-primary-underline: rgba(47, 111, 44, .5);
+  --pico-primary-hover: #1f4f1d;
+  --pico-primary-hover-background: #2f6a2a;
+  --pico-primary-hover-border: var(--pico-primary-hover-background);
+  --pico-primary-hover-underline: var(--pico-primary-hover);
+  --pico-primary-focus: rgba(58, 125, 52, .3);
+  --pico-primary-inverse: #fff;
+  --pico-text-selection-color: rgba(58, 125, 52, .2);
+  --pico-form-element-background-color: #fff;
+  --pico-form-element-border-color: #cfd6c6;
+  --pico-form-element-active-border-color: var(--pico-primary-background);
+  --pico-form-element-focus-color: var(--pico-primary-focus);
+  --pico-switch-checked-background-color: var(--pico-primary-background);
+  --pico-table-row-stripped-background-color: #f2f5ec;
+  --pico-code-background-color: #f0f3ea;
+  --pico-dropdown-background-color: #fff;
+  --pico-dropdown-hover-background-color: #eef3e6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --pico-background-color: #121712;
+    --pico-color: #cdd5c6;
+    --pico-muted-color: #8c9686;
+    --pico-muted-border-color: #232c22;
+    --pico-primary: #8fcf7f;
+    --pico-primary-background: #3f8f3a;
+    --pico-primary-border: var(--pico-primary-background);
+    --pico-primary-underline: rgba(143, 207, 127, .5);
+    --pico-primary-hover: #b3e3a6;
+    --pico-primary-hover-background: #4ea548;
+    --pico-primary-hover-border: var(--pico-primary-hover-background);
+    --pico-primary-hover-underline: var(--pico-primary-hover);
+    --pico-primary-focus: rgba(143, 207, 127, .3);
+    --pico-primary-inverse: #fff;
+    --pico-text-selection-color: rgba(143, 207, 127, .2);
+    --pico-form-element-background-color: #19201a;
+    --pico-form-element-border-color: #2e3a2d;
+    --pico-form-element-active-background-color: #19201a;
+    --pico-form-element-active-border-color: var(--pico-primary-background);
+    --pico-form-element-focus-color: var(--pico-primary-focus);
+    --pico-switch-checked-background-color: var(--pico-primary-background);
+    --pico-table-row-stripped-background-color: #161d16;
+    --pico-code-background-color: #182018;
+    --pico-card-background-color: #172017;
+    --pico-card-sectioning-background-color: #1a241a;
+    --pico-dropdown-background-color: #172017;
+    --pico-dropdown-hover-background-color: #223022;
+  }
+}
+[data-theme=dark] {
+  --pico-background-color: #121712;
+  --pico-color: #cdd5c6;
+  --pico-muted-color: #8c9686;
+  --pico-muted-border-color: #232c22;
+  --pico-primary: #8fcf7f;
+  --pico-primary-background: #3f8f3a;
+  --pico-primary-border: var(--pico-primary-background);
+  --pico-primary-underline: rgba(143, 207, 127, .5);
+  --pico-primary-hover: #b3e3a6;
+  --pico-primary-hover-background: #4ea548;
+  --pico-primary-hover-border: var(--pico-primary-hover-background);
+  --pico-primary-hover-underline: var(--pico-primary-hover);
+  --pico-primary-focus: rgba(143, 207, 127, .3);
+  --pico-primary-inverse: #fff;
+  --pico-text-selection-color: rgba(143, 207, 127, .2);
+  --pico-form-element-background-color: #19201a;
+  --pico-form-element-border-color: #2e3a2d;
+  --pico-form-element-active-background-color: #19201a;
+  --pico-form-element-active-border-color: var(--pico-primary-background);
+  --pico-form-element-focus-color: var(--pico-primary-focus);
+  --pico-switch-checked-background-color: var(--pico-primary-background);
+  --pico-table-row-stripped-background-color: #161d16;
+  --pico-code-background-color: #182018;
+  --pico-card-background-color: #172017;
+  --pico-card-sectioning-background-color: #1a241a;
+  --pico-dropdown-background-color: #172017;
+  --pico-dropdown-hover-background-color: #223022;
+}
+/* Compact sizing: Pico scales the root font up to 131% on wide screens; keep a fixed 15px base
+   (the doubled :root beats Pico's media queries) and tighten headings and form controls. */
+:root:root {
+  --pico-font-size: 93.75%;
+  --pico-line-height: 1.45;
+  --pico-form-element-spacing-vertical: .45rem;
+  --pico-form-element-spacing-horizontal: .75rem;
+  --pico-typography-spacing-vertical: .75rem;
+  --pico-spacing: .85rem;
+  --pico-block-spacing-vertical: 1rem;
+  --pico-block-spacing-horizontal: 1rem;
+}
+h1 { --pico-font-size: 1.6rem; --pico-typography-spacing-top: 1.5rem; }
+h2 { --pico-font-size: 1.3rem; --pico-typography-spacing-top: 1.5rem; }
+h3 { --pico-font-size: 1.1rem; --pico-typography-spacing-top: 1.25rem; }
+h1, h2, h3 { margin-bottom: .6rem; }
+th, td { --pico-spacing: .6rem; }
+label > small.help { display: block; margin-top: .2rem; }
+label:has(> input[type=checkbox]) { margin-bottom: .2rem; }
+
+.topbar { border-bottom: 1px solid var(--pico-muted-border-color); margin-bottom: 1rem; }
+.topbar nav { padding: 0 1rem; }
+.topbar nav ul, .topbar nav li { align-items: center; }
+.brand { font-weight: 700; display: inline-flex; gap: .4rem; align-items: center; }
+/* Account menu: shown as a link with a caret, not as a select box. */
+.mainnav details.dropdown { margin: 0; }
+.mainnav details.dropdown > summary:not([role]) {
+  display: inline-flex; align-items: center; height: auto; padding: .25rem .5rem;
+  border: 0; background: none; box-shadow: none; color: var(--pico-primary); line-height: inherit;
+}
+.mainnav details.dropdown > summary:not([role])::after {
+  float: none; display: inline-block; margin-inline-start: .35rem; width: .8rem; height: .8rem;
+  background-size: .8rem auto; background-position: center;
+}
+.theme-toggle { background: none; border: 0; padding: .25rem .4rem; margin: 0; width: auto; color: var(--pico-primary); line-height: 1; }
+.theme-toggle:hover, .theme-toggle:focus { background: none; color: var(--pico-primary-hover); box-shadow: none; }
+.theme-toggle .icon { width: 1.15rem; height: 1.15rem; }
+[data-theme-effective=dark] .theme-toggle .moon, [data-theme-effective=light] .theme-toggle .sun { display: none; }
+.mainnav details.dropdown > summary:not([role]):focus { box-shadow: none; text-decoration: underline; }
+.mainnav details.dropdown > ul { min-width: 14rem; }
+main.narrow { max-width: 34rem; }
+main.wide { padding: 0 1.5rem; }
+.headline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.headline h1 { margin-bottom: .5rem; }
+.muted { color: var(--pico-muted-color); }
+.small, small { font-size: .85em; }
+.nowrap { white-space: nowrap; }
+.ellipsis { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notice { padding: .6rem 1rem; border-radius: .4rem; border-left: 4px solid #90a4ae; background: rgba(144,164,174,.12); }
+.notice.success { border-color: var(--upw-ongoing); background: rgba(46,125,50,.1); }
+.notice.warning { border-color: var(--upw-warning); background: rgba(230,81,0,.08); }
+.notice.error { border-color: #c62828; background: rgba(198,40,40,.08); }
+.notice ul { margin: 0; }
+.ok { color: var(--upw-ongoing); }
+.err { color: #c62828; }
+.warning-text { color: var(--upw-warning); }
+.badge { display: inline-block; padding: .05rem .45rem; border-radius: 1rem; font-size: .75rem; font-weight: 600; color: #fff; background: #607d8b; white-space: nowrap; }
+.badge.new { background: var(--upw-new); }
+.badge.ongoing { background: var(--upw-ongoing); }
+.badge.upcoming { background: var(--upw-upcoming); }
+.badge.ended { background: var(--upw-ended); }
+.badge.removed { background: var(--upw-removed); }
+.badge.warning { background: var(--upw-warning); }
+.badge.notified { background: var(--pico-primary-background); }
+tr.is-removed td { opacity: .65; }
+table.announcements td { vertical-align: top; }
+table.announcements th { white-space: nowrap; }
+.icon { width: 1em; height: 1em; vertical-align: -.125em; }
+.unlocated { color: var(--pico-muted-color); margin-left: .25rem; }
+.corrected { color: var(--upw-warning); cursor: help; margin-left: .2rem; }
+.runlive { margin: .25rem 0; }
+.runlive-head { display: flex; gap: .6rem; flex-wrap: wrap; align-items: baseline; margin-bottom: .35rem; }
+.runlive progress { margin-bottom: .35rem; }
+.runlive details { margin: 0; }
+pre.runlog { max-height: 14rem; overflow: auto; font-size: .75rem; padding: .5rem .75rem; margin: .25rem 0 0; }
+pre.runlog.tall { max-height: 32rem; white-space: pre-wrap; }
+pre.runlog span { display: block; }
+pre.runlog .lvl-warning { color: var(--upw-warning); }
+pre.runlog .lvl-error, pre.runlog .lvl-critical { color: #e57373; }
+tr.live-row td { border-top: 0; padding-top: 0; }
+form.inline { display: inline; margin: 0; }
+form.inline button, button.small, a.small[role=button] { padding: .2rem .6rem; font-size: .8rem; width: auto; margin: 0 .2rem .2rem 0; }
+form.rowform { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+form.rowform select { width: auto; margin: 0; padding-top: .2rem; padding-bottom: .2rem; }
+form.rowform label { margin: 0; }
+button.linklike { background: none; border: 0; padding: 0; color: var(--pico-primary); width: auto; margin: 0; font-size: inherit; }
+.filters { margin-bottom: 1rem; }
+.filters .grid { gap: .75rem; }
+.filters fieldset.checks { margin-top: 1.6rem; }
+.filters .actions, .actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.filters .actions button, .actions [role=button], .actions button { width: auto; margin: 0; }
+.actions > :is(button, [role=button]) { line-height: var(--pico-line-height); padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal); }
+.pager { display: flex; gap: 1.5rem; justify-content: center; margin: 1rem 0; }
+.bigmap { height: calc(100vh - 16rem); min-height: 420px; border-radius: .5rem; }
+.minimap { height: 320px; border-radius: .5rem; margin-bottom: 1rem; }
+/* Map legend: a card laid over the map (top right), its checkboxes filter the points. */
+.map-legend {
+  display: block; width: 14rem; margin: 0; padding: .7rem .9rem .6rem; border-radius: .6rem;
+  background: color-mix(in srgb, var(--pico-background-color) 92%, transparent);
+  color: var(--pico-color); box-shadow: 0 2px 10px rgba(0, 0, 0, .18); backdrop-filter: blur(2px);
+  font-size: .85rem; line-height: 1.3;
+}
+.map-legend .legend-title { font-size: 1rem; margin: 0 0 .45rem; --pico-typography-spacing-top: 0; }
+.map-legend .legend-item { display: flex; align-items: center; gap: .45rem; margin: 0; padding: .22rem 0; cursor: pointer; }
+.map-legend .legend-item[hidden] { display: none; }
+.map-legend .legend-item input[type=checkbox] { width: 1rem; height: 1rem; margin: 0; flex: none; }
+.map-legend .dot { width: .85rem; height: .85rem; margin: 0; flex: none; }
+.map-legend .legend-label { white-space: nowrap; }
+.map-legend .legend-count { margin-left: auto; }
+.map-legend .legend-count { color: var(--pico-muted-color); font-variant-numeric: tabular-nums; }
+.map-legend .legend-total { margin: .45rem 0 0; padding-top: .4rem; border-top: 1px solid var(--pico-muted-border-color);
+  color: var(--pico-muted-color); font-size: .8rem; }
+.leaflet-container .map-legend { font-family: inherit; }
+#map-count { margin-left: .4rem; }
+/* With JavaScript the filters apply as you type: the Filter button is only a no-JS fallback. */
+.js .filters .nojs { display: none; }
+#results.htmx-request { opacity: .6; transition: opacity .2s; }
+/* Leaflet gives markers and clusters role=button: undo Pico's button styling on them (it drew a
+   green box beside each point and shifted the cluster numbers off centre). */
+.leaflet-container .leaflet-marker-icon[role=button] {
+  padding: 0; border: 0; border-radius: 0; box-shadow: none; outline-offset: 2px;
+  font-size: 12px; line-height: normal; color: inherit; transition: none;
+}
+.leaflet-container .leaflet-marker-icon[role=button]:not(.marker-cluster) { background: none; }
+.leaflet-container .marker-cluster { border-radius: 20px; }
+.leaflet-container .marker-cluster div { color: #1f3d1c; font-weight: 600; }
+.leaflet-container .marker-cluster span { line-height: 30px; }
+/* Leaflet controls: undo Pico's styling of [role=button] links and of links in general. */
+.leaflet-container a[role=button], .leaflet-bar a {
+  display: block; width: 30px; height: 30px; margin: 0; padding: 0; line-height: 30px; font-size: 18px;
+  text-align: center; text-decoration: none; color: #333; background: #fff; border: 0;
+  border-bottom: 1px solid #ccc; border-radius: 0; box-shadow: none;
+}
+.leaflet-bar a:last-child { border-bottom: 0; }
+.leaflet-bar a:hover, .leaflet-bar a:focus { background: #f4f4f4; color: #000; }
+.leaflet-bar { border-radius: 4px; overflow: hidden; }
+.leaflet-container { font-size: .8rem; }
+.leaflet-popup-content a { color: var(--upw-ongoing); }
+.dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .3rem; vertical-align: middle; border: 2px solid #fff; box-shadow: 0 0 0 1px #0003; }
+.dot.ongoing { background: var(--upw-ongoing); } .dot.upcoming { background: var(--upw-upcoming); }
+.dot.ended { background: var(--upw-ended); } .dot.removed { background: var(--upw-removed); } .dot.unknown { background: var(--upw-unknown); }
+.detail table th { width: 34%; }
+.results { list-style: none; padding: 0; }
+.results li { cursor: pointer; padding: .3rem .5rem; border-radius: .3rem; }
+.results li:hover { background: rgba(58,125,52,.12); }
+code.password { font-size: 1.1rem; padding: .2rem .5rem; }
+pre.logs { max-height: 28rem; overflow: auto; font-size: .75rem; white-space: pre-wrap; }
+footer { margin-top: 3rem; padding-bottom: 1rem; }
+
+/* Map page: collapsible filters. Keep the caret next to its label, clear of the "Show as a list" button. */
+details.filters-panel { margin-top: .75rem; }
+details.filters-panel > summary { display: inline-flex; align-items: center; gap: .4rem; }
+details.filters-panel > summary::after { float: none; margin: 0; }
+
+/* List page: export links next to the map button. */
+.headline-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.export-links { font-size: .85rem; color: var(--pico-muted-color); }
+.export-links a { margin-left: .35rem; }

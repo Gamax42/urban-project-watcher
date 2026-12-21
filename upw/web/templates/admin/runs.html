@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main_class %}container-fluid wide{% endblock %}
+{% block content %}
+<h1>{{ _("Data collection") }}</h1>
+<table>
+  <thead><tr><th>{{ _("Municipality") }}</th><th>{{ _("Announcements") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for mu in municipalities %}
+  <tr>
+    <td>{{ mu.name }}</td>
+    <td>{{ _("%(active)s on the site, %(total)s in total", active=stats[mu.id].active, total=stats[mu.id].total) }}</td>
+    <td>{% if running[mu.code] %}<span aria-busy="true">{{ _("Running…") }}</span>{% elif mu.enabled %}{{ _("Enabled") }}{% else %}{{ _("Disabled") }}{% endif %}</td>
+    <td class="nowrap">
+      {% for kind, label in [('quick', _("Quick scrape")), ('full', _("Full scrape")), ('reprocess', _("Reprocess"))] %}
+      <form method="post" action="{{ url('/admin/runs/start') }}" class="inline" {% if kind == 'reprocess' %}data-confirm="{{ _('Re-run the normalisation on the archived pages? No request is sent to the site and no alert is sent.') }}"{% endif %}>
+        {{ m.csrf() }}<input type="hidden" name="municipality" value="{{ mu.code }}"><input type="hidden" name="kind" value="{{ kind }}">
+        <button class="small outline" {% if running[mu.code] or not mu.enabled %}disabled{% endif %}>{{ label }}</button>
+      </form>
+      {% endfor %}
+      <form method="post" action="{{ url('/admin/municipalities/' ~ mu.id ~ '/toggle') }}" class="inline">{{ m.csrf() }}<button class="small secondary outline">{{ _("Disable") if mu.enabled else _("Enable") }}</button></form>
+    </td>
+  </tr>
+  {% if live[mu.code] %}
+  <tr class="live-row"><td colspan="4">{% with code=mu.code, prog=live[mu.code], running=running[mu.code] %}{% include "admin/_run_live.html" %}{% endwith %}</td></tr>
+  {% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small muted">{{ _("The site asks robots to wait between requests: a full scrape of several pages takes a few minutes.") }}</p>
+
+<h2>{{ _("Recent runs") }}</h2>
+<div class="overflow-auto">
+<table class="striped small">
+  <thead><tr><th>#</th><th>{{ _("Municipality") }}</th><th>{{ _("Mode") }}</th><th>{{ _("Started") }}</th><th>{{ _("Duration") }}</th><th>{{ _("Status") }}</th><th>{{ _("Pages") }}</th><th>{{ _("Found") }}</th><th>{{ _("New") }}</th><th>{{ _("Updated") }}</th><th>{{ _("Removed") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr>
+    <td><a href="{{ url('/admin/runs/' ~ r.id) }}">{{ r.id }}</a></td>
+    <td>{{ r.municipality.name }}</td>
+    <td>{% if r.mode == 'quick' %}{{ _("Quick") }}{% elif r.mode == 'full' %}{{ _("Full") }}{% else %}{{ _("Reprocess") }}{% endif %}{% if r.trigger == 'manual' %} <span class="muted">({{ _("manual") }})</span>{% endif %}</td>
+    <td class="nowrap">{{ fmt_dt(r.started_at) }}</td>
+    <td>{% if r.finished_at %}{{ (r.finished_at - r.started_at).seconds }} s{% endif %}</td>
+    <td>{% if r.status == 'success' %}<span class="ok">{{ _("Success") }}</span>{% elif r.status == 'not_modified' %}{{ _("Not modified") }}{% elif r.status == 'partial' %}<span class="warning-text">{{ _("Partial") }}</span>{% elif r.status == 'failed' %}<span class="err" title="{{ r.error or '' }}">{{ _("Failed") }}</span>{% else %}<span aria-busy="true">{{ _("Running…") }}</span>{% endif %}
+      {% if r.breaker_tripped %}<span class="badge warning">{{ _("Breaker") }}</span>{% endif %}</td>
+    <td>{{ r.pages_read }}</td><td>{{ r.found }}</td><td>{{ r.created }}</td><td>{{ r.updated }}</td><td>{{ r.removed }}</td>
+    <td class="ellipsis small">{{ r.error or '' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="12" class="muted">{{ _("No run yet.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

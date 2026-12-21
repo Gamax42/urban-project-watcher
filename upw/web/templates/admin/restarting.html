@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h1>{{ _("Restoring…") }}</h1>
+  <p>{{ _("The application is restarting to apply the backup. This page reloads automatically.") }}</p>
+  <progress></progress>
+</article>
+<div hidden data-upw-redirect="{{ url('/') }}" data-delay="15000"></div>
+{% endblock %}

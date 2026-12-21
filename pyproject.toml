@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urban-project-watcher"
+version = "0.1.0"
+description = "Watch municipal urban planning announcements, map them and get notified about new projects near you."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.12",
+    "itsdangerous>=2.2",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "httpx>=0.28",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.3",
+    "apscheduler>=3.10,<4",
+    "argon2-cffi>=23.1",
+    "babel>=2.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=7.1.0",
+]
+
+[project.scripts]
+upw = "upw.__main__:main"
+
+# Dependencies are locked in uv.lock (`uv lock` after changing them), and resolved from PyPI only.
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
+[tool.setuptools.packages.find]
+include = ["upw*"]
+
+[tool.setuptools.package-data]
+upw = [
+    "web/templates/**/*",
+    "web/static/**/*",
+    "translations/**/*",
+    "migrations/*.py",
+    "migrations/versions/*.py",
+    "migrations/script.py.mako",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]

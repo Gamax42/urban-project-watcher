@@ -1,0 +1,1328 @@
+# French translations for Urban Project Watcher.
+# This file is distributed under the same license as the Urban Project Watcher project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Urban Project Watcher\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, python-format
+msgid "%(active)s on the site, %(total)s in total"
+msgstr "%(active)s sur le site, %(total)s au total"
+
+#, python-format
+msgid "%(num)s announcement"
+msgid_plural "%(num)s announcements"
+msgstr[0] "%(num)s annonce"
+msgstr[1] "%(num)s annonces"
+
+#, python-format
+msgid "%(num)s announcements on the map"
+msgstr "%(num)s annonces sur la carte"
+
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "du %(start)s au %(end)s"
+
+msgid "587 with STARTTLS, 465 with SSL."
+msgstr "587 avec STARTTLS, 465 avec SSL."
+
+msgid "A page could not be read"
+msgstr "Une page n'a pas pu être lue"
+
+msgid "A scrape is already running for this municipality."
+msgstr "Une collecte est déjà en cours pour cette commune."
+
+msgid "A user with this email address already exists."
+msgstr "Un utilisateur avec cette adresse e-mail existe déjà."
+
+msgid "Above this, alerts are held until an administrator decides."
+msgstr "Au-delà, les alertes sont retenues jusqu'à la décision d'un administrateur."
+
+msgid "Above this, removals are postponed until later runs confirm them."
+msgstr "Au-delà, les retraits sont reportés jusqu'à confirmation par les collectes suivantes."
+
+msgid "Access denied"
+msgstr "Accès refusé"
+
+msgid "Acknowledge all"
+msgstr "Tout acquitter"
+
+msgid "Acknowledge all open anomalies?"
+msgstr "Acquitter toutes les anomalies ouvertes ?"
+
+msgid "Acknowledge the selection"
+msgstr "Acquitter la sélection"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add a channel"
+msgstr "Ajouter un canal"
+
+msgid "Address"
+msgstr "Adresse"
+
+#, python-format
+msgid "Address contains “%(text)s”"
+msgstr "Adresse contenant « %(text)s »"
+
+msgid "Address located outside the municipality"
+msgstr "Adresse localisée hors de la commune"
+
+msgid "Address, place…"
+msgstr "Adresse, lieu…"
+
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Alert"
+msgstr "Alerte"
+
+msgid "All"
+msgstr "Toutes"
+
+msgid "Always required"
+msgstr "Toujours requise"
+
+msgid "Announcement"
+msgstr "Annonce"
+
+msgid "Announcements"
+msgstr "Annonces"
+
+msgid "Anomalies"
+msgstr "Anomalies"
+
+msgid "Applied after a restart."
+msgstr "Appliqué après un redémarrage."
+
+msgid "Approximate location"
+msgstr "Localisation approximative"
+
+msgid "Archive cleanup"
+msgstr "Nettoyage des archives"
+
+msgid "Archived pages allow reprocessing after a parser fix."
+msgstr "Les pages archivées permettent de retraiter les données après une correction de l'analyseur."
+
+msgid ""
+"As vague as a street name or as precise as a full address. Case, accents and the street type "
+"(rue, avenue…) are ignored."
+msgstr ""
+"Aussi vague qu'un nom de rue ou aussi précis qu'une adresse complète. La casse, les accents et le"
+" type de voie (rue, avenue…) sont ignorés."
+
+msgid "Authentication"
+msgstr "Authentification"
+
+msgid "Back on the site"
+msgstr "De retour sur le site"
+
+msgid "Back to the announcement"
+msgstr "Retour à l'annonce"
+
+msgid "Back to the announcements"
+msgstr "Retour aux annonces"
+
+msgid "Backup"
+msgstr "Sauvegarde"
+
+msgid "Backup interval (days)"
+msgstr "Intervalle des sauvegardes (jours)"
+
+msgid "Backups"
+msgstr "Sauvegardes"
+
+msgid "Breaker"
+msgstr "Disjoncteur"
+
+msgid "Breaker: maximum new announcements per run"
+msgstr "Disjoncteur : nombre maximal de nouvelles annonces par collecte"
+
+msgid "Breaker: maximum removals per run"
+msgstr "Disjoncteur : nombre maximal de retraits par collecte"
+
+msgid "Breaker: maximum removals per run (%)"
+msgstr "Disjoncteur : proportion maximale de retraits par collecte (%)"
+
+msgid "By address text"
+msgstr "Par texte d'adresse"
+
+msgid "By distance around a point"
+msgstr "Par distance autour d'un point"
+
+msgid "Centre"
+msgstr "Centre"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "Change my password"
+msgstr "Changer mon mot de passe"
+
+msgid "Changes"
+msgstr "Modifications"
+
+msgid "Channels"
+msgstr "Canaux"
+
+msgid "Channels are where your alerts are delivered. Choose them for each alert."
+msgstr "Les canaux sont les destinations de vos alertes. Choisissez-les pour chaque alerte."
+
+msgid "Claim period"
+msgstr "Période de réclamation"
+
+msgid "Click on the map to place the announcement."
+msgstr "Cliquez sur la carte pour placer l'annonce."
+
+msgid "Confirm the password"
+msgstr "Confirmer le mot de passe"
+
+msgid "Correct"
+msgstr "Corriger"
+
+msgid "Correct the announcement"
+msgstr "Corriger l'annonce"
+
+#, python-format
+msgid "Corrected automatically. Published values: %(start)s to %(end)s."
+msgstr "Corrigé automatiquement. Valeurs publiées : du %(start)s au %(end)s."
+
+#, python-format
+msgid "Corrected: %(start)s to %(end)s"
+msgstr "Corrigé : du %(start)s au %(end)s"
+
+msgid ""
+"Corrections take precedence over the municipality site. If the site later changes a corrected "
+"field, an anomaly tells you."
+msgstr ""
+"Les corrections priment sur le site de la commune. Si le site modifie ensuite un champ corrigé, "
+"une anomalie vous en avertit."
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Create a backup now"
+msgstr "Créer une sauvegarde maintenant"
+
+msgid "Create a user"
+msgstr "Créer un utilisateur"
+
+msgid "Create an alert around this place"
+msgstr "Créer une alerte autour de ce lieu"
+
+msgid "Create the administrator"
+msgstr "Créer l'administrateur"
+
+msgid "Create the administrator account to finish the installation."
+msgstr "Créez le compte administrateur pour terminer l'installation."
+
+msgid "Current password"
+msgstr "Mot de passe actuel"
+
+msgid "Data"
+msgstr "Données"
+
+msgid "Data collection"
+msgstr "Collecte des données"
+
+msgid "Data collection failed"
+msgstr "La collecte des données a échoué"
+
+msgid "Data directory"
+msgstr "Répertoire des données"
+
+msgid "Data problems"
+msgstr "Problèmes de données"
+
+msgid "Database size"
+msgstr "Taille de la base de données"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Date corrected automatically"
+msgstr "Date corrigée automatiquement"
+
+msgid "Dates corrected automatically"
+msgstr "Dates corrigées automatiquement"
+
+msgid "Default language"
+msgstr "Langue par défaut"
+
+#, python-format
+msgid "Defined by the environment (%(name)s)."
+msgstr "Défini par l'environnement (%(name)s)."
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete this alert?"
+msgstr "Supprimer cette alerte ?"
+
+msgid "Delete this backup?"
+msgstr "Supprimer cette sauvegarde ?"
+
+msgid "Delete this channel?"
+msgstr "Supprimer ce canal ?"
+
+msgid "Delete this user and all their alerts?"
+msgstr "Supprimer cet utilisateur et toutes ses alertes ?"
+
+msgid "Destination"
+msgstr "Destination"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Detected"
+msgstr "Détectée"
+
+msgid "Detection date"
+msgstr "Date de détection"
+
+msgid "Disable"
+msgstr "Désactiver"
+
+msgid "Disabled"
+msgstr "Désactivé"
+
+msgid "Disabled for local addresses"
+msgstr "Désactivée pour les adresses locales"
+
+msgid ""
+"Disabling authentication for local addresses gives the first administrator's access to anyone on "
+"your network."
+msgstr ""
+"Désactiver l'authentification pour les adresses locales donne les droits du premier "
+"administrateur à toute personne de votre réseau."
+
+msgid "Discard all"
+msgstr "Tout abandonner"
+
+msgid "Discard the selection"
+msgstr "Abandonner la sélection"
+
+msgid "Discarded"
+msgstr "Abandonnée"
+
+msgid "Display name"
+msgstr "Nom affiché"
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Edit the alert"
+msgstr "Modifier l'alerte"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+msgid "Email address or Discord webhook URL"
+msgstr "Adresse e-mail ou URL du webhook Discord"
+
+msgid "Enable"
+msgstr "Activer"
+
+msgid "Enabled"
+msgstr "Activé"
+
+msgid "Encryption"
+msgstr "Chiffrement"
+
+msgid "End of the claim period"
+msgstr "Fin de la période de réclamation"
+
+msgid "Ended"
+msgstr "Terminée"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Error while processing an announcement"
+msgstr "Erreur lors du traitement d'une annonce"
+
+msgid "Every announcement is located."
+msgstr "Toutes les annonces sont localisées."
+
+msgid "External URL"
+msgstr "URL externe"
+
+msgid "Failed"
+msgstr "Échec"
+
+#, python-format
+msgid "Failed: %(error)s"
+msgstr "Échec : %(error)s"
+
+#, python-format
+msgid "Field %(field)s: the source now says “%(value)s” (correction: “%(override)s”)"
+msgstr "Champ %(field)s : la source indique désormais « %(value)s » (correction : « %(override)s »)"
+
+msgid "File"
+msgstr "Dossier"
+
+msgid "File number"
+msgstr "Numéro de dossier"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Filters"
+msgstr "Filtres"
+
+msgid "Finished"
+msgstr "Terminé"
+
+msgid "For Gmail: smtp.gmail.com with an app password."
+msgstr "Pour Gmail : smtp.gmail.com avec un mot de passe d'application."
+
+msgid "Found"
+msgstr "Trouvées"
+
+msgid "From"
+msgstr "Du"
+
+msgid "Full"
+msgstr "Complète"
+
+msgid "Full scrape"
+msgstr "Collecte complète"
+
+msgid "Full scrape (all pages)"
+msgstr "Collecte complète (toutes les pages)"
+
+msgid "Full scrape interval (hours)"
+msgstr "Intervalle des collectes complètes (heures)"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Geocoding"
+msgstr "Géocodage"
+
+msgid "Geocoding retries"
+msgstr "Nouvelles tentatives de géocodage"
+
+msgid "Geocoding service (OpenStreetMap)."
+msgstr "Service de géocodage (OpenStreetMap)."
+
+msgid "Go back to the previous page and try again."
+msgstr "Revenez à la page précédente et réessayez."
+
+msgid ""
+"Give it to the user: they will have to choose a new password at their first login. It will not be"
+" shown again."
+msgstr ""
+"Transmettez-le à l'utilisateur : il devra choisir un nouveau mot de passe à sa première "
+"connexion. Il ne sera plus affiché."
+
+msgid "Held alerts"
+msgstr "Alertes retenues"
+
+msgid "Hide announcements removed from the site"
+msgstr "Masquer les annonces retirées du site"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "How to get a Discord webhook URL?"
+msgstr "Comment obtenir l'URL d'un webhook Discord ?"
+
+msgid "If you can read this, notifications to this channel work."
+msgstr "Si vous lisez ceci, les notifications vers ce canal fonctionnent."
+
+msgid "Implausible claim period"
+msgstr "Période de réclamation invraisemblable"
+
+msgid ""
+"In Discord, open the settings of the channel that will receive the alerts, then Integrations → "
+"Webhooks → New webhook, and copy its URL. A test message is sent when you add it."
+msgstr ""
+"Dans Discord, ouvrez les paramètres du salon qui recevra les alertes, puis Intégrations → "
+"Webhooks → Nouveau webhook, et copiez son URL. Un message de test est envoyé à l'ajout."
+
+msgid "Inconsistent dates"
+msgstr "Dates incohérentes"
+
+#, python-format
+msgid "Invalid date: %(value)s"
+msgstr "Date invalide : %(value)s"
+
+msgid "Invalid email or password."
+msgstr "Adresse e-mail ou mot de passe incorrect."
+
+msgid "Invalid position."
+msgstr "Position invalide."
+
+#, python-format
+msgid "Invalid value for %(setting)s."
+msgstr "Valeur invalide pour %(setting)s."
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Language for new accounts and for visitors who are not logged in."
+msgstr "Langue des nouveaux comptes et des visiteurs non connectés."
+
+msgid "Last login"
+msgstr "Dernière connexion"
+
+msgid "Last seen on the site"
+msgstr "Vue pour la dernière fois sur le site"
+
+msgid "Leave empty to keep the current password."
+msgstr "Laissez vide pour conserver le mot de passe actuel."
+
+msgid "Listening port inside the container."
+msgstr "Port d'écoute dans le conteneur."
+
+msgid "Locality"
+msgstr "Localité"
+
+msgid "Log in"
+msgstr "Se connecter"
+
+msgid "Log level"
+msgstr "Niveau de journalisation"
+
+msgid "Log out"
+msgstr "Se déconnecter"
+
+msgid "Logs"
+msgstr "Journaux"
+
+msgid "Manual correction"
+msgstr "Correction manuelle"
+
+msgid "Manual corrections"
+msgstr "Corrections manuelles"
+
+#, python-format
+msgid "Manually corrected. Value from the site: %(value)s"
+msgstr "Corrigé manuellement. Valeur du site : %(value)s"
+
+msgid "Map"
+msgstr "Carte"
+
+msgid "Map data © OpenStreetMap contributors"
+msgstr "Données cartographiques © contributeurs OpenStreetMap"
+
+#, python-format
+msgid "Matching alerts: %(names)s"
+msgstr "Alertes concernées : %(names)s"
+
+msgid "Missing field"
+msgstr "Champ manquant"
+
+#, python-format
+msgid "Missing field: %(field)s"
+msgstr "Champ manquant : %(field)s"
+
+msgid "Missing identifier on the source site"
+msgstr "Identifiant manquant sur le site source"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Municipality"
+msgstr "Commune"
+
+msgid "My account"
+msgstr "Mon compte"
+
+msgid "My alert"
+msgstr "Mon alerte"
+
+msgid "My alerts"
+msgstr "Mes alertes"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Networks whose X-Forwarded-* headers are trusted, separated by commas."
+msgstr "Réseaux dont les en-têtes X-Forwarded-* sont pris en compte, séparés par des virgules."
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "New alert"
+msgstr "Nouvelle alerte"
+
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+#, python-format
+msgid "New urban project: %(address)s"
+msgstr "Nouveau projet urbanistique : %(address)s"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Next run"
+msgstr "Prochaine exécution"
+
+msgid "No alert yet."
+msgstr "Aucune alerte pour l'instant."
+
+msgid "No announcement found: the site structure may have changed"
+msgstr "Aucune annonce trouvée : la structure du site a peut-être changé"
+
+msgid "No announcement matches these filters."
+msgstr "Aucune annonce ne correspond à ces filtres."
+
+msgid "No anomaly."
+msgstr "Aucune anomalie."
+
+msgid "No backup yet."
+msgstr "Aucune sauvegarde pour l'instant."
+
+msgid "No channel yet."
+msgstr "Aucun canal pour l'instant."
+
+msgid "No external URL is configured: notifications are sent without a link to the announcement."
+msgstr "Aucune URL externe n'est configurée : les notifications sont envoyées sans lien vers l'annonce."
+
+msgid "No held alert."
+msgstr "Aucune alerte retenue."
+
+msgid "No result"
+msgstr "Aucun résultat"
+
+msgid "No run yet."
+msgstr "Aucune collecte pour l'instant."
+
+msgid "Nominatim URL"
+msgstr "URL de Nominatim"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Not located on the map"
+msgstr "Non localisée sur la carte"
+
+msgid "Not modified"
+msgstr "Non modifiée"
+
+msgid "Notification channels"
+msgstr "Canaux de notification"
+
+msgid "Notification delivery"
+msgstr "Envoi des notifications"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Notify me on"
+msgstr "Me prévenir sur"
+
+msgid "Number of backups kept"
+msgstr "Nombre de sauvegardes conservées"
+
+msgid "On hold"
+msgstr "En attente"
+
+msgid "Ongoing"
+msgstr "En cours"
+
+msgid "Ongoing public inquiries"
+msgstr "Enquêtes publiques en cours"
+
+msgid "Open Urban Project Watcher"
+msgstr "Ouvrir Urban Project Watcher"
+
+msgid "Open the administration"
+msgstr "Ouvrir l'administration"
+
+msgid "Or click on the map to choose the centre."
+msgstr "Ou cliquez sur la carte pour choisir le centre."
+
+msgid "Other announcements for the same file"
+msgstr "Autres annonces pour le même dossier"
+
+#, python-format
+msgid "Page %(page)s of %(pages)s"
+msgstr "Page %(page)s sur %(pages)s"
+
+msgid "Page not found"
+msgstr "Page introuvable"
+
+msgid "Pages"
+msgstr "Pages"
+
+msgid "Pagination (full scrape)"
+msgstr "Pagination (collecte complète)"
+
+msgid ""
+"Pagination is disabled: only the first page of each site is read, so removals and changes to "
+"older announcements are not detected."
+msgstr ""
+"La pagination est désactivée : seule la première page de chaque site est lue, les retraits et les"
+" modifications des annonces plus anciennes ne sont donc pas détectés."
+
+msgid "Pagination loop on the source site"
+msgstr "Boucle de pagination sur le site source"
+
+msgid "Partial"
+msgstr "Partielle"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Please choose a new password to continue."
+msgstr "Veuillez choisir un nouveau mot de passe pour continuer."
+
+msgid "Please choose a point on the map or search for an address."
+msgstr "Veuillez choisir un point sur la carte ou rechercher une adresse."
+
+msgid "Please enter a street name or an address."
+msgstr "Veuillez saisir un nom de rue ou une adresse."
+
+msgid "Please enter a valid Discord webhook URL."
+msgstr "Veuillez saisir une URL de webhook Discord valide."
+
+msgid "Please enter a valid email address."
+msgstr "Veuillez saisir une adresse e-mail valide."
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid ""
+"Problems found in the source data or while processing it. Check them, correct the announcement if"
+" needed, then acknowledge them."
+msgstr ""
+"Problèmes détectés dans les données sources ou lors de leur traitement. Vérifiez-les, corrigez "
+"l'annonce si nécessaire, puis acquittez-les."
+
+msgid ""
+"Public address used for links in notifications, e.g. https://urbanisme.example.org. Pages work "
+"without it."
+msgstr ""
+"Adresse publique utilisée pour les liens dans les notifications, p. ex. "
+"https://urbanisme.example.org. Les pages fonctionnent sans elle."
+
+msgid "Published content"
+msgstr "Contenu publié"
+
+#, python-format
+msgid "Published: %(start)s to %(end)s"
+msgstr "Publié : du %(start)s au %(end)s"
+
+msgid "Quick"
+msgstr "Rapide"
+
+msgid "Quick scrape"
+msgstr "Collecte rapide"
+
+msgid "Quick scrape (first page)"
+msgstr "Collecte rapide (première page)"
+
+msgid "Quick scrape interval (hours)"
+msgstr "Intervalle des collectes rapides (heures)"
+
+msgid "Radius"
+msgstr "Rayon"
+
+msgid ""
+"Re-run the normalisation on the archived pages? No request is sent to the site and no alert is "
+"sent."
+msgstr ""
+"Relancer la normalisation sur les pages archivées ? Aucune requête n'est envoyée au site et "
+"aucune alerte n'est envoyée."
+
+msgid "Reads every page to detect removals and changes to older announcements."
+msgstr "Lit toutes les pages pour détecter les retraits et les modifications des annonces plus anciennes."
+
+msgid "Reads the first page only, where new announcements appear."
+msgstr "Lit uniquement la première page, où apparaissent les nouvelles annonces."
+
+msgid "Recent notifications"
+msgstr "Notifications récentes"
+
+msgid "Recent runs"
+msgstr "Collectes récentes"
+
+msgid "Remove the correction"
+msgstr "Supprimer la correction"
+
+msgid "Remove the manual position"
+msgstr "Supprimer la position manuelle"
+
+msgid "Removed"
+msgstr "Retirée"
+
+msgid "Removed from site"
+msgstr "Retirée du site"
+
+msgid "Removed from the site"
+msgstr "Retirée du site"
+
+msgid "Reprocess"
+msgstr "Retraiter"
+
+msgid "Republished by the municipality"
+msgstr "Republiée par la commune"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Reset password"
+msgstr "Réinitialiser le mot de passe"
+
+msgid "Reset the password of this user?"
+msgstr "Réinitialiser le mot de passe de cet utilisateur ?"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Restore from a file"
+msgstr "Restaurer depuis un fichier"
+
+msgid "Restore this backup? The current data will be replaced and the application will restart."
+msgstr "Restaurer cette sauvegarde ? Les données actuelles seront remplacées et l'application redémarrera."
+
+msgid "Restoring…"
+msgstr "Restauration…"
+
+msgid "Retention of archived pages (days)"
+msgstr "Conservation des pages archivées (jours)"
+
+msgid "Review the anomalies"
+msgstr "Examiner les anomalies"
+
+msgid "Role"
+msgstr "Rôle"
+
+#, python-format
+msgid "Run #%(id)s"
+msgstr "Collecte n° %(id)s"
+
+msgid "Run now"
+msgstr "Exécuter maintenant"
+
+msgid "Running…"
+msgstr "En cours…"
+
+msgid "SMTP password"
+msgstr "Mot de passe SMTP"
+
+msgid "SMTP port"
+msgstr "Port SMTP"
+
+msgid "SMTP server"
+msgstr "Serveur SMTP"
+
+msgid "SMTP user"
+msgstr "Utilisateur SMTP"
+
+msgid "Safety breaker tripped"
+msgstr "Disjoncteur de sécurité déclenché"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save the settings before testing."
+msgstr "Enregistrez les paramètres avant de tester."
+
+msgid "Scheduled tasks"
+msgstr "Tâches planifiées"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search for an address"
+msgstr "Rechercher une adresse"
+
+msgid "Search unavailable"
+msgstr "Recherche indisponible"
+
+msgid "Security"
+msgstr "Sécurité"
+
+msgid "Send a test"
+msgstr "Envoyer un test"
+
+msgid "Send a test email to me"
+msgstr "M'envoyer un e-mail de test"
+
+msgid "Send all"
+msgstr "Tout envoyer"
+
+msgid "Send the selection"
+msgstr "Envoyer la sélection"
+
+msgid "Sender"
+msgstr "Expéditeur"
+
+msgid "Sent"
+msgstr "Envoyée"
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Show acknowledged anomalies too"
+msgstr "Afficher aussi les anomalies acquittées"
+
+msgid "Show as a list"
+msgstr "Afficher en liste"
+
+msgid "Show on the map"
+msgstr "Afficher sur la carte"
+
+msgid "Show open anomalies only"
+msgstr "Afficher uniquement les anomalies ouvertes"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Some changes only apply after a restart of the application."
+msgstr "Certaines modifications ne s'appliquent qu'après un redémarrage de l'application."
+
+msgid "Source changed a manually corrected field"
+msgstr "La source a modifié un champ corrigé manuellement"
+
+msgid "Start of the claim period"
+msgstr "Début de la période de réclamation"
+
+msgid "Started"
+msgstr "Démarrée"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Street or address"
+msgstr "Rue ou adresse"
+
+msgid "Street, number, locality…"
+msgstr "Rue, numéro, localité…"
+
+msgid ""
+"Sub-path when the app is served under a path by a reverse proxy, e.g. /urbanisme. Leave empty "
+"otherwise."
+msgstr ""
+"Sous-chemin lorsque l'application est servie sous un chemin par un proxy inverse, p. ex. "
+"/urbanisme. Laissez vide sinon."
+
+msgid "Success"
+msgstr "Succès"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Task"
+msgstr "Tâche"
+
+#, python-format
+msgid "Temporary password for %(email)s:"
+msgstr "Mot de passe temporaire pour %(email)s :"
+
+#, python-format
+msgid "Test email sent to %(email)s."
+msgstr "E-mail de test envoyé à %(email)s."
+
+msgid "Test message sent."
+msgstr "Message de test envoyé."
+
+msgid "The alert has been saved."
+msgstr "L'alerte a été enregistrée."
+
+msgid "The announcement has been corrected."
+msgstr "L'annonce a été corrigée."
+
+msgid "The application is restarting to apply the backup. This page reloads automatically."
+msgstr "L'application redémarre pour appliquer la sauvegarde. Cette page se recharge automatiquement."
+
+msgid "The application must run in Docker with a restart policy so that it restarts after a restore."
+msgstr ""
+"L'application doit tourner dans Docker avec une politique de redémarrage pour redémarrer après "
+"une restauration."
+
+#, python-format
+msgid "The archive cannot be restored: %(error)s"
+msgstr "L'archive ne peut pas être restaurée : %(error)s"
+
+msgid "The channel has been added."
+msgstr "Le canal a été ajouté."
+
+msgid "The current password is incorrect."
+msgstr "Le mot de passe actuel est incorrect."
+
+#, python-format
+msgid "The dates were corrected automatically. Published values: %(start)s to %(end)s."
+msgstr "Les dates ont été corrigées automatiquement. Valeurs publiées : du %(start)s au %(end)s."
+
+msgid "The number of announcements dropped sharply"
+msgstr "Le nombre d'annonces a fortement chuté"
+
+#, python-format
+msgid "The password must contain at least %(n)s characters."
+msgstr "Le mot de passe doit contenir au moins %(n)s caractères."
+
+msgid "The request could not be processed"
+msgstr "La requête n'a pas pu être traitée"
+
+msgid "The scheduler is not running."
+msgstr "Le planificateur n'est pas démarré."
+
+msgid "The settings have been saved."
+msgstr "Les paramètres ont été enregistrés."
+
+msgid "The site asks robots to wait between requests: a full scrape of several pages takes a few minutes."
+msgstr ""
+"Le site demande aux robots d'attendre entre deux requêtes : une collecte complète de plusieurs "
+"pages prend quelques minutes."
+
+msgid "The task has been started."
+msgstr "La tâche a été lancée."
+
+msgid "The task has been started. Refresh this page to follow it."
+msgstr "La tâche a été lancée. Actualisez cette page pour la suivre."
+
+#, python-format
+msgid "The test message could not be sent: %(error)s"
+msgstr "Le message de test n'a pas pu être envoyé : %(error)s"
+
+msgid "The two passwords do not match."
+msgstr "Les deux mots de passe ne correspondent pas."
+
+msgid "The user has been deleted."
+msgstr "L'utilisateur a été supprimé."
+
+msgid "The user has been updated."
+msgstr "L'utilisateur a été mis à jour."
+
+msgid "These announcements could not be located automatically. Open one and click on the map to place it."
+msgstr ""
+"Ces annonces n'ont pas pu être localisées automatiquement. Ouvrez-en une et cliquez sur la carte "
+"pour la placer."
+
+msgid "This alert has no notification channel: you will not be notified."
+msgstr "Cette alerte n'a aucun canal de notification : vous ne serez pas prévenu."
+
+msgid "This announcement could not be located on the map."
+msgstr "Cette annonce n'a pas pu être localisée sur la carte."
+
+msgid "To"
+msgstr "Au"
+
+msgid "Too many failed attempts. Please wait a few minutes."
+msgstr "Trop de tentatives échouées. Veuillez patienter quelques minutes."
+
+msgid "Trusted proxies"
+msgstr "Proxys de confiance"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "URL base"
+msgstr "Chemin de base de l'URL"
+
+msgid "Unchanged"
+msgstr "Inchangée"
+
+msgid "Unexpected page structure"
+msgstr "Structure de page inattendue"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Unknown channel type."
+msgstr "Type de canal inconnu."
+
+msgid "Unknown label on the source site"
+msgstr "Libellé inconnu sur le site source"
+
+msgid "Unlocated announcements"
+msgstr "Annonces non localisées"
+
+msgid "Unreadable block on the source site"
+msgstr "Bloc illisible sur le site source"
+
+#, python-format
+msgid "Unreadable date: %(field)s"
+msgstr "Date illisible : %(field)s"
+
+msgid "Unusually many announcements disappeared: removals are on hold"
+msgstr "Nombre inhabituel d'annonces disparues : les retraits sont suspendus"
+
+msgid "Unusually many new announcements: alerts are on hold"
+msgstr "Nombre inhabituel de nouvelles annonces : les alertes sont retenues"
+
+msgid "Upcoming"
+msgstr "À venir"
+
+msgid "Updated"
+msgstr "Modifiée"
+
+msgid "Updated by the municipality"
+msgstr "Modifiée par la commune"
+
+msgid "Upload and restore"
+msgstr "Envoyer et restaurer"
+
+msgid "Uptime"
+msgstr "Temps de fonctionnement"
+
+msgid "Urban Project Watcher"
+msgstr "Urban Project Watcher"
+
+msgid "Urban Project Watcher test message"
+msgstr "Message de test d'Urban Project Watcher"
+
+msgid "User"
+msgstr "Utilisateur"
+
+msgid "Users"
+msgstr "Utilisateurs"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "View on the municipality site"
+msgstr "Voir sur le site de la commune"
+
+msgid "View the announcement"
+msgstr "Voir l'annonce"
+
+msgid "Welcome"
+msgstr "Bienvenue"
+
+msgid ""
+"When a run finds unusually many new announcements (site migration, parser error…), their alerts "
+"are held until you decide to send or discard them."
+msgstr ""
+"Lorsqu'une collecte trouve un nombre inhabituel de nouvelles annonces (migration du site, erreur "
+"de l'analyseur…), leurs alertes sont retenues jusqu'à ce que vous décidiez de les envoyer ou de "
+"les abandonner."
+
+#, python-format
+msgid "Within %(radius)s m of %(place)s"
+msgstr "À moins de %(radius)s m de %(place)s"
+
+msgid "Works"
+msgstr "Travaux"
+
+msgid "You are notified when a new announcement matches one of your alerts."
+msgstr "Vous êtes prévenu lorsqu'une nouvelle annonce correspond à l'une de vos alertes."
+
+msgid "You cannot change your own role or deactivate yourself."
+msgstr "Vous ne pouvez pas modifier votre propre rôle ni vous désactiver."
+
+msgid "You cannot delete your own account."
+msgstr "Vous ne pouvez pas supprimer votre propre compte."
+
+msgid "You have no notification channel yet."
+msgstr "Vous n'avez encore aucun canal de notification."
+
+msgid "You receive this message because of your alerts on Urban Project Watcher."
+msgstr "Vous recevez ce message en raison de vos alertes sur Urban Project Watcher."
+
+msgid "Your password has been changed."
+msgstr "Votre mot de passe a été modifié."
+
+msgid "Zone"
+msgstr "Zone"
+
+#, python-format
+msgid "[%(municipality)s] %(count)s new data anomalies"
+msgstr "[%(municipality)s] %(count)s nouvelles anomalies de données"
+
+#, python-format
+msgid "[%(municipality)s] %(problem)s"
+msgstr "[%(municipality)s] %(problem)s"
+
+#, python-format
+msgid "[%(municipality)s] Back to normal: %(problem)s"
+msgstr "[%(municipality)s] Retour à la normale : %(problem)s"
+
+msgid "all pages read"
+msgstr "toutes les pages lues"
+
+msgid "e.g. Around my home"
+msgstr "p. ex. Autour de chez moi"
+
+msgid "e.g. Personal email"
+msgstr "p. ex. E-mail personnel"
+
+msgid "e.g. Urban Watcher <address@gmail.com>. Defaults to the SMTP user."
+msgstr "p. ex. Urban Watcher <adresse@gmail.com>. Par défaut, l'utilisateur SMTP."
+
+msgid "e.g. rue de Brumeval, or rue de Brumeval 10"
+msgstr "p. ex. rue de Brumeval, ou rue de Brumeval 10"
+
+msgid "e.g. terrace, apartments…"
+msgstr "p. ex. terrasse, appartements…"
+
+msgid "initial import"
+msgstr "import initial"
+
+msgid "manual"
+msgstr "manuelle"
+
+msgid "not located"
+msgstr "non localisée"
+
+msgid "unchanged, previous copy reused"
+msgstr "inchangée, copie précédente réutilisée"
+
+#, python-format
+msgid "… and %(count)s more"
+msgstr "… et %(count)s de plus"
+
+
+msgid "Backup created."
+msgstr "Sauvegarde créée."
+
+msgid "The alert has been deleted."
+msgstr "L'alerte a été supprimée."
+
+msgid "The channel has been deleted."
+msgstr "Le canal a été supprimé."
+
+msgid "Your profile has been saved."
+msgstr "Votre profil a été enregistré."
+
+msgid "Incomplete data"
+msgstr "Données incomplètes"
+
+msgid "Log"
+msgstr "Journal"
+
+msgid "Starting…"
+msgstr "Démarrage…"
+
+msgid "Reading the pages of the site"
+msgstr "Lecture des pages du site"
+
+msgid "Processing the announcements"
+msgstr "Traitement des annonces"
+
+msgid "Locating the addresses"
+msgstr "Localisation des adresses"
+
+msgid "Sending the notifications"
+msgstr "Envoi des notifications"
+
+#, python-format
+msgid "page %(done)s of %(total)s"
+msgstr "page %(done)s sur %(total)s"
+
+#, python-format
+msgid "address %(done)s of %(total)s"
+msgstr "adresse %(done)s sur %(total)s"
+
+#, python-format
+msgid "waiting %(seconds)s s (crawl delay asked by the site)"
+msgstr "attente de %(seconds)s s (délai demandé par le site)"
+
+msgid "Switch between light and dark theme"
+msgstr "Basculer entre le thème clair et le thème sombre"
+
+msgid ""
+"For security, the administrator account can only be created from the local "
+"network. Open this page with the address of the server on your network, "
+"e.g. http://192.168.1.10:8785."
+msgstr ""
+"Par sécurité, le compte administrateur ne peut être créé que depuis le "
+"réseau local. Ouvrez cette page avec l'adresse du serveur sur votre réseau, "
+"p. ex. http://192.168.1.10:8785."
+
+msgid "Unknown dates"
+msgstr "Dates inconnues"
+
+msgid "Click to show or hide"
+msgstr "Cliquer pour afficher ou masquer"
+
+msgid "Public inquiries"
+msgstr "Enquêtes publiques"
+
+msgid "Sort by this column (click again to reverse)"
+msgstr "Trier selon cette colonne (cliquer à nouveau pour inverser)"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Show the announcements this alert matches"
+msgstr "Voir les annonces correspondant à cette alerte"
+
+msgid "No notification channel"
+msgstr "Aucun canal de notification"
+
+msgid "%(num)s announcement matches this alert"
+msgid_plural "%(num)s announcements match this alert"
+msgstr[0] "%(num)s annonce correspond à cette alerte"
+msgstr[1] "%(num)s annonces correspondent à cette alerte"
+
+msgid "Every announcement on record that matches today, including old and ended ones. Notifications are only sent for announcements detected after the alert was created."
+msgstr "Toutes les annonces enregistrées qui correspondent aujourd'hui, y compris les anciennes et les terminées. Les notifications ne sont envoyées que pour les annonces détectées après la création de l'alerte."
+
+msgid "Distance"
+msgstr "Distance"
+
+msgid "A notification was created for this announcement"
+msgstr "Une notification a été créée pour cette annonce"
+
+msgid "Notified"
+msgstr "Notifiée"
+
+msgid "No announcement matches this alert yet."
+msgstr "Aucune annonce ne correspond encore à cette alerte."
+
+msgid "[Test] %(title)s"
+msgstr "[Test] %(title)s"
+
+msgid "This is a test notification: this announcement already matches your alert, it is not new."
+msgstr "Ceci est une notification de test : cette annonce correspond déjà à votre alerte, elle n'est pas nouvelle."
+
+msgid "This alert has no enabled notification channel."
+msgstr "Cette alerte n'a aucun canal de notification activé."
+
+msgid "%(channel)s: failed: %(error)s"
+msgstr "%(channel)s : échec : %(error)s"
+
+msgid "%(channel)s: sent"
+msgstr "%(channel)s : envoyé"
+
+msgid "Example: %(address)s"
+msgstr "Exemple : %(address)s"
+
+msgid "Sends the message this alert would produce for the most recent matching announcement, marked as a test. Nothing is recorded."
+msgstr "Envoie le message que produirait cette alerte pour l'annonce correspondante la plus récente, marqué comme test. Rien n'est enregistré."
+
+msgid "Send a test notification"
+msgstr "Envoyer une notification de test"
+
+msgid "View the place on OpenStreetMap"
+msgstr "Voir l'endroit sur OpenStreetMap"
+
+msgid "View the place on OpenStreetMap (approximate location)"
+msgstr "Voir l'endroit sur OpenStreetMap (emplacement approximatif)"
+
+msgid "Export:"
+msgstr "Exporter :"
+
+msgid "Download every announcement matching the filters"
+msgstr "Télécharger toutes les annonces correspondant aux filtres"

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main_class %}container-fluid wide{% endblock %}
+{% block content %}
+<div class="headline">
+  <h1>{{ _("Announcements") }}</h1>
+  <div class="headline-actions">
+    <span id="export-links" class="export-links">{{ _("Export:") }}
+      <a href="{{ url('/export.csv') }}{{ filters.query_string(page=1) }}" download title="{{ _('Download every announcement matching the filters') }}">CSV</a>
+      <a href="{{ url('/export.json') }}{{ filters.query_string(page=1) }}" download title="{{ _('Download every announcement matching the filters') }}">JSON</a>
+    </span>
+    <a id="map-link" href="{{ url('/map') }}{{ filters.query_string(page=1) }}" role="button" class="outline">{{ _("Show on the map") }}</a>
+  </div>
+</div>
+{{ m.filter_form(filters, municipalities, localities, url('/'), live=true) }}
+<div id="results">
+<p class="muted">{{ ngettext("%(num)s announcement", "%(num)s announcements", total) }}</p>
+<div class="overflow-auto">
+<table class="striped announcements">
+  <thead>
+    <tr>
+      <th>{{ _("File number") }}</th>
+      <th>{{ _("Address") }}</th>
+      <th>{{ _("Works") }}</th>
+      {% set arrow = ' ↑' if filters.direction == 'asc' else ' ↓' %}
+      <th><a href="{{ url('/') }}{{ filters.sort_link('start') }}" title="{{ _('Sort by this column (click again to reverse)') }}">{{ _("Claim period") }}{% if filters.sort in ('start', 'end') %}{{ arrow }}{% endif %}</a></th>
+      <th><a href="{{ url('/') }}{{ filters.sort_link('detected') }}" title="{{ _('Sort by this column (click again to reverse)') }}">{{ _("Detected") }}{% if filters.sort == 'detected' %}{{ arrow }}{% endif %}</a></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for a in rows %}
+    <tr class="{% if a.removed_at %}is-removed{% endif %}">
+      <td class="nowrap"><a href="{{ url('/announcements/' ~ a.id) }}">{{ a.file_number_raw or '—' }}</a></td>
+      <td><a href="{{ url('/announcements/' ~ a.id) }}">{{ a.address_raw or '—' }}</a>{% if a.latitude is none %}{{ m.unlocated_icon() }}{% endif %}</td>
+      <td>{{ a.subject or '' }}</td>
+      <td class="nowrap">{{ m.period(a) }}</td>
+      <td class="nowrap">{{ fmt_date(a.first_seen_at) }}</td>
+      <td>{{ m.badges(a, state(a), is_new(a)) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">{{ _("No announcement matches these filters.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="pager">
+  {% if filters.page > 1 %}<a href="{{ url('/') }}{{ filters.query_string(page=filters.page - 1) }}">← {{ _("Previous") }}</a>{% endif %}
+  <span>{{ _("Page %(page)s of %(pages)s", page=filters.page, pages=pages) }}</span>
+  {% if filters.page < pages %}<a href="{{ url('/') }}{{ filters.query_string(page=filters.page + 1) }}">{{ _("Next") }} →</a>{% endif %}
+</nav>
+{% endif %}
+</div>
+{% endblock %}

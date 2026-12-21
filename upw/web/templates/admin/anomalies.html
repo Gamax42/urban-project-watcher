@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main_class %}container-fluid wide{% endblock %}
+{% block content %}
+<div class="headline">
+  <h1>{{ _("Anomalies") }}</h1>
+  {% if show_all %}<a href="{{ url('/admin/anomalies') }}">{{ _("Show open anomalies only") }}</a>{% else %}<a href="{{ url('/admin/anomalies') }}?all=1">{{ _("Show acknowledged anomalies too") }}</a>{% endif %}
+</div>
+<p class="muted">{{ _("Problems found in the source data or while processing it. Check them, correct the announcement if needed, then acknowledge them.") }}</p>
+<form method="post" action="{{ url('/admin/anomalies/ack') }}">
+  {{ m.csrf() }}
+  <table class="striped small">
+    <thead><tr><th></th><th>{{ _("Date") }}</th><th>{{ _("Type") }}</th><th>{{ _("Announcement") }}</th><th>{{ _("Details") }}</th></tr></thead>
+    <tbody>
+    {% for a in anomalies %}
+    <tr class="{% if a.acknowledged_at %}muted{% endif %}">
+      <td>{% if not a.acknowledged_at %}<input type="checkbox" name="ids" value="{{ a.id }}">{% else %}✓{% endif %}</td>
+      <td class="nowrap">{{ fmt_dt(a.created_at) }}</td>
+      <td>{{ _(labels.get(a.kind, a.kind)) }}</td>
+      <td>{% if a.announcement %}<a href="{{ url('/announcements/' ~ a.announcement.id) }}">{{ a.announcement.file_number_raw or '' }} {{ a.announcement.address_raw or '' }}</a> · <a href="{{ url('/admin/announcements/' ~ a.announcement.id ~ '/edit') }}">{{ _("Correct") }}</a>{% elif a.scrape_run_id %}<a href="{{ url('/admin/runs/' ~ a.scrape_run_id) }}">{{ _("Run #%(id)s", id=a.scrape_run_id) }}</a>{% endif %}</td>
+      <td>
+        {% set d = a.details or {} %}
+        {% if a.kind in ('date_corrected', 'date_inconsistent') %}
+          {{ _("Published: %(start)s to %(end)s", start=d.get('published_start') or '?', end=d.get('published_end') or '?') }}{% if d.get('corrected_end') %} · {{ _("Corrected: %(start)s to %(end)s", start=d.get('corrected_start'), end=d.get('corrected_end')) }}{% endif %}
+        {% elif a.kind == 'missing_field' %}{{ d.get('fields')|join(', ') }}
+        {% elif a.kind == 'unknown_label' %}« {{ d.get('label') }} »
+        {% elif a.kind == 'override_conflict' %}{{ _("Field %(field)s: the source now says “%(value)s” (correction: “%(override)s”)", field=d.get('field'), value=d.get('source_now'), override=d.get('override')) }}
+        {% else %}<code>{{ d|tojson|truncate(300) }}</code>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">{{ _("No anomaly.") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if anomalies %}
+  <button type="submit" class="outline">{{ _("Acknowledge the selection") }}</button>
+  <button type="submit" name="all" value="1" class="secondary outline" data-confirm-click="{{ _('Acknowledge all open anomalies?') }}">{{ _("Acknowledge all") }}</button>
+  {% endif %}
+</form>
+{% endblock %}

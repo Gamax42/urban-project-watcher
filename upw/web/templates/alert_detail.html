@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block head %}
+<link rel="stylesheet" href="{{ url('/static/vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block content %}
+<p><a href="{{ url('/alerts') }}">← {{ _("My alerts") }}</a></p>
+<div class="headline">
+  <h1>{{ alert.name }}</h1>
+  <a href="{{ url('/alerts/' ~ alert.id ~ '/edit') }}" role="button" class="outline">{{ _("Edit") }}</a>
+</div>
+<p>
+  {% if alert.match_type == 'text' %}{{ _("Address contains “%(text)s”", text=alert.query_text) }}{% else %}{{ _("Within %(radius)s m of %(place)s", radius=alert.radius_m, place=alert.center_label) }}{% endif %}
+  {% if alert.municipality %} · {{ alert.municipality.name }}{% endif %}
+  · {{ _("Enabled") if alert.enabled else _("Disabled") }}
+  · {% for c in alert.channels %}{{ c.label or (_("Email") if c.type == 'email' else 'Discord') }}{% if not loop.last %}, {% endif %}{% else %}<span class="warning-text">{{ _("No notification channel") }}</span>{% endfor %}
+</p>
+
+<h2>{{ ngettext("%(num)s announcement matches this alert", "%(num)s announcements match this alert", rows|length) }}</h2>
+<p>
+  <button class="small outline" hx-post="{{ url('/alerts/' ~ alert.id ~ '/test') }}" hx-target="#alert-test-result" {% if not rows %}disabled{% endif %}
+          title="{{ _('Sends the message this alert would produce for the most recent matching announcement, marked as a test. Nothing is recorded.') }}">{{ _("Send a test notification") }}</button>
+  <span id="alert-test-result" class="small"></span>
+</p>
+<p class="muted small">{{ _("Every announcement on record that matches today, including old and ended ones. Notifications are only sent for announcements detected after the alert was created.") }}</p>
+
+{% if points or circle %}
+<div class="minimap" data-upw-init="alertMap" data-points='{{ points|tojson }}' data-circle='{{ circle|tojson }}' data-details="{{ _('Details') }}"></div>
+{% endif %}
+
+<div class="overflow-auto">
+<table class="striped announcements">
+  <thead>
+    <tr>
+      <th>{{ _("File number") }}</th>
+      <th>{{ _("Address") }}</th>
+      <th>{{ _("Works") }}</th>
+      <th>{{ _("Claim period") }}</th>
+      {% if alert.match_type == 'radius' %}<th>{{ _("Distance") }}</th>{% endif %}
+      <th>{{ _("Detected") }}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}{% set a = r.ann %}
+    <tr class="{% if a.removed_at %}is-removed{% endif %}">
+      <td class="nowrap"><a href="{{ url('/announcements/' ~ a.id) }}">{{ a.file_number_raw or '—' }}</a></td>
+      <td><a href="{{ url('/announcements/' ~ a.id) }}">{{ a.address_raw or '—' }}</a>{% if a.latitude is none %}{{ m.unlocated_icon() }}{% endif %}</td>
+      <td>{{ a.subject or '' }}</td>
+      <td class="nowrap">{{ m.period(a) }}</td>
+      {% if alert.match_type == 'radius' %}<td class="nowrap">{% if r.distance is not none %}{{ r.distance|round|int }} m{% endif %}</td>{% endif %}
+      <td class="nowrap">{{ fmt_date(a.first_seen_at) }}</td>
+      <td>{{ m.badges(a, r.state, is_new(a)) }}{% if a.id in notified %} <span class="badge notified" title="{{ _('A notification was created for this announcement') }}">{{ _("Notified") }}</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">{{ _("No announcement matches this alert yet.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url('/static/vendor/leaflet/leaflet.js') }}"></script>
+{% endblock %}

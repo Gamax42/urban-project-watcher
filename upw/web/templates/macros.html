@@ -1,0 +1,103 @@
+{% macro state_badge(state) -%}
+  {%- if state == 'ongoing' %}<span class="badge ongoing">{{ _("Ongoing") }}</span>
+  {%- elif state == 'upcoming' %}<span class="badge upcoming">{{ _("Upcoming") }}</span>
+  {%- elif state == 'ended' %}<span class="badge ended">{{ _("Ended") }}</span>
+  {%- endif %}
+{%- endmacro %}
+
+{% macro badges(ann, state, new) -%}
+  {%- if new %}<span class="badge new">{{ _("New") }}</span> {% endif %}
+  {{- state_badge(state) }}
+  {%- if ann.removed_at %} <span class="badge removed" title="{{ fmt_dt(ann.removed_at) }}">{{ _("Removed from site") }}</span>{% endif %}
+  {%- if ann.data_warning %} <span class="badge warning" title="{{ warning_text(ann) }}">⚠ {{ _("Incomplete data") }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro warning_text(ann) -%}
+  {%- set parts = [] -%}
+  {%- if ann.date_corrected %}{% set _x = parts.append(_("Dates corrected automatically")) %}{% endif -%}
+  {%- for code in ann.warning_codes -%}
+    {%- if code == 'implausible_period' %}{% set _x = parts.append(_("Implausible claim period")) %}
+    {%- elif code.startswith('missing:') %}{% set _x = parts.append(_("Missing field: %(field)s", field=field_label(code[8:]))) %}
+    {%- elif code.startswith('unreadable_date:') %}{% set _x = parts.append(_("Unreadable date: %(field)s", field=field_label(code[16:]))) %}
+    {%- else %}{% set _x = parts.append(code) %}{% endif -%}
+  {%- endfor -%}
+  {{- parts|join(' · ') -}}
+{%- endmacro %}
+
+{% macro field_label(name) -%}
+  {%- if name == 'file_number' %}{{ _("File number") }}
+  {%- elif name == 'address' %}{{ _("Address") }}
+  {%- elif name == 'subject' %}{{ _("Works") }}
+  {%- elif name == 'claim_start' %}{{ _("Start of the claim period") }}
+  {%- elif name == 'claim_end' %}{{ _("End of the claim period") }}
+  {%- else %}{{ name }}{% endif -%}
+{%- endmacro %}
+
+{% macro period(ann) -%}
+  {%- if ann.claim_start or ann.claim_end -%}
+    {{ _("%(start)s to %(end)s", start=fmt_date(ann.claim_start) or '?', end=fmt_date(ann.claim_end) or '?') }}
+    {%- if ann.date_corrected %}<span class="corrected" title="{{ _('Corrected automatically. Published values: %(start)s to %(end)s.', start=ann.claim_start_raw or '?', end=ann.claim_end_raw or '?') }}">*</span>{% endif %}
+  {%- else -%}<span class="muted">{{ _("Unknown") }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro unlocated_icon() -%}
+<span class="unlocated" title="{{ _('Not located on the map') }}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.75 7.09a3 3 0 0 1 2.16 2.16"/><path d="M17.072 17.072c-1.634 2.17-3.527 3.912-4.471 4.727a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 1.432-4.568"/><path d="m2 2 20 20"/><path d="M8.475 2.818A8 8 0 0 1 20 10c0 1.183-.31 2.377-.81 3.533"/><path d="M9.13 9.13a3 3 0 0 0 3.74 3.74"/></svg></span>
+{%- endmacro %}
+
+{% macro filter_form(filters, municipalities, localities, action, live=false) %}
+{#- live: results (#results) are refreshed as you type, without a page reload. -#}
+<form method="get" action="{{ action }}" class="filters"
+  {%- if live %} hx-get="{{ action }}" hx-trigger="submit, input changed delay:400ms from:input[type=search], change" hx-sync="this:replace" hx-target="#results" hx-select="#results" hx-swap="outerHTML" hx-push-url="true" hx-select-oob="#map-link,#export-links,#filter-actions"{% else %} data-autosubmit{% endif %}>
+  <div class="grid">
+    <label>{{ _("Address") }}
+      <input type="search" name="address" value="{{ filters.address }}" placeholder="{{ _('Street, number, locality…') }}">
+    </label>
+    <label>{{ _("Works") }}
+      <input type="search" name="subject" value="{{ filters.subject }}" placeholder="{{ _('e.g. terrace, apartments…') }}">
+    </label>
+    {% if localities %}
+    <label>{{ _("Locality") }}
+      <select name="locality">
+        <option value="">{{ _("All") }}</option>
+        {% for key, label in localities %}<option value="{{ key }}" {% if key == filters.locality %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    {% if municipalities|length > 1 %}
+    <label>{{ _("Municipality") }}
+      <select name="municipality">
+        <option value="">{{ _("All") }}</option>
+        {% for m in municipalities %}<option value="{{ m.id }}" {% if m.id == filters.municipality %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+  </div>
+  <div class="grid">
+    <label>{{ _("Date") }}
+      <select name="date_field">
+        <option value="detected" {% if filters.date_field == 'detected' %}selected{% endif %}>{{ _("Detection date") }}</option>
+        <option value="start" {% if filters.date_field == 'start' %}selected{% endif %}>{{ _("Start of the claim period") }}</option>
+        <option value="end" {% if filters.date_field == 'end' %}selected{% endif %}>{{ _("End of the claim period") }}</option>
+      </select>
+    </label>
+    <label>{{ _("From") }}<input type="date" name="date_from" value="{{ filters.date_from or '' }}"></label>
+    <label>{{ _("To") }}<input type="date" name="date_to" value="{{ filters.date_to or '' }}"></label>
+    <fieldset class="checks">
+      <label><input type="checkbox" name="ongoing" value="1" {% if filters.ongoing %}checked{% endif %}> {{ _("Ongoing public inquiries") }}</label>
+      <label><input type="checkbox" name="hide_removed" value="1" {% if filters.hide_removed %}checked{% endif %}> {{ _("Hide announcements removed from the site") }}</label>
+    </fieldset>
+  </div>
+  {% if filters.sort != 'detected' %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+  {% if filters.direction != 'desc' %}<input type="hidden" name="dir" value="{{ filters.direction }}">{% endif %}
+  <div class="actions" id="filter-actions">
+    <button type="submit" class="nojs">{{ _("Filter") }}</button>
+    {% if filters.active %}<a href="{{ action }}" role="button" class="secondary outline">{{ _("Reset") }}</a>{% endif %}
+  </div>
+</form>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro errors_box(errors) %}
+{% if errors %}<div class="notice error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% endmacro %}

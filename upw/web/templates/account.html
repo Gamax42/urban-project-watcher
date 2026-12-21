@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main_class %}container narrow{% endblock %}
+{% block content %}
+<h1>{{ _("My account") }}</h1>
+<form method="post" action="{{ url('/account') }}">
+  {{ m.csrf() }}
+  <label>{{ _("Email address") }}<input type="email" value="{{ user.email }}" disabled></label>
+  <label>{{ _("Display name") }}<input type="text" name="display_name" value="{{ user.display_name }}"></label>
+  <label>{{ _("Language") }}
+    <select name="locale">{% for code, name in locales %}<option value="{{ code }}" {% if code == user.locale %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  </label>
+  <button type="submit">{{ _("Save") }}</button>
+</form>
+<p><a href="{{ url('/account/password') }}">{{ _("Change my password") }}</a> · <a href="{{ url('/channels') }}">{{ _("Notification channels") }}</a></p>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ _("Settings") }}</h1>
+{{ m.errors_box(errors) }}
+<form method="post" action="{{ url('/admin/settings') }}">
+  {{ m.csrf() }}
+  {% for section, items in sections.items() %}
+  <h2>{{ _(section_labels[section]) }}</h2>
+  {% for item in items %}
+  {% set d = item.defn %}
+  {% set field = d.key|replace('.', '__') %}
+  <label>
+    {% if d.kind == 'bool' %}
+      <input type="checkbox" name="{{ field }}" value="1" {% if item.value %}checked{% endif %} {% if item.locked %}disabled{% endif %}>
+      <span>{{ _(d.label) }}</span>
+    {% else %}
+      {{ _(d.label) }}
+      {% if d.kind == 'choice' %}
+      <select name="{{ field }}" {% if item.locked %}disabled{% endif %}>
+        {% for c in d.choices %}<option value="{{ c }}" {% if c == item.value %}selected{% endif %}>{{ _(choice_labels.get(c, c)) }}</option>{% endfor %}
+      </select>
+      {% elif d.kind == 'secret' %}
+      <input type="password" name="{{ field }}" value="" placeholder="{{ _('Unchanged') if item.value else '' }}" autocomplete="new-password" {% if item.locked %}disabled{% endif %}>
+      {% else %}
+      <input type="{{ 'number' if d.kind in ('int', 'float') else 'text' }}" {% if d.kind == 'float' %}step="any"{% endif %} name="{{ field }}" value="{{ item.value }}" {% if item.locked %}disabled{% endif %}>
+      {% endif %}
+    {% endif %}
+    <small class="help muted">{% if d.help %}{{ _(d.help) }}{% endif %}
+      {% if d.restart %} {{ _("Applied after a restart.") }}{% endif %}
+      {% if item.locked %} <strong>{{ _("Defined by the environment (%(name)s).", name=item.env) }}</strong>{% endif %}
+    </small>
+  </label>
+  {% endfor %}
+  {% if section == 'email' %}
+  <p><button type="button" class="small outline" hx-post="{{ url('/admin/settings/test-email') }}" hx-target="#email-test">{{ _("Send a test email to me") }}</button> <span id="email-test"></span><br><small class="muted">{{ _("Save the settings before testing.") }}</small></p>
+  {% endif %}
+  {% endfor %}
+  <button type="submit">{{ _("Save") }}</button>
+</form>
+{% endblock %}

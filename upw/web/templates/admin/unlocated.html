@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ _("Unlocated announcements") }}</h1>
+<p class="muted">{{ _("These announcements could not be located automatically. Open one and click on the map to place it.") }}</p>
+<ul>
+{% for a in rows %}
+  <li><a href="{{ url('/admin/announcements/' ~ a.id ~ '/edit') }}">{{ a.file_number_raw or '' }} — {{ a.address_raw or '—' }}</a> <span class="muted small">{{ fmt_date(a.first_seen_at) }}</span></li>
+{% else %}
+  <li class="muted">{{ _("Every announcement is located.") }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

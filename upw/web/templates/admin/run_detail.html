@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url('/admin/runs') }}">← {{ _("Data collection") }}</a></p>
+<h1>{{ _("Run #%(id)s", id=run.id) }} — {{ run.municipality.name }}</h1>
+<table>
+  <tr><th>{{ _("Status") }}</th><td>{{ run.status }}{% if run.breaker_tripped %} · {{ _("Breaker") }}: {{ run.breaker_tripped }}{% endif %}</td></tr>
+  <tr><th>{{ _("Mode") }}</th><td>{{ run.mode }} ({{ run.trigger }}){% if run.complete %} · {{ _("all pages read") }}{% endif %}</td></tr>
+  <tr><th>{{ _("Started") }}</th><td>{{ fmt_dt(run.started_at) }}</td></tr>
+  <tr><th>{{ _("Finished") }}</th><td>{{ fmt_dt(run.finished_at) if run.finished_at else '—' }}</td></tr>
+  <tr><th>{{ _("Found") }}</th><td>{{ run.found }} · {{ _("New") }} {{ run.created }} · {{ _("Updated") }} {{ run.updated }} · {{ _("Removed") }} {{ run.removed }}</td></tr>
+  {% if run.error %}<tr><th>{{ _("Error") }}</th><td class="err">{{ run.error }}</td></tr>{% endif %}
+</table>
+{% if run.log %}
+<h2>{{ _("Log") }}</h2>
+<pre class="runlog tall">{{ run.log }}</pre>
+{% endif %}
+<h2>{{ _("Pages") }}</h2>
+<ul>{% for p in pages %}<li><code>{{ p[2] }}</code> {{ p[1] }}{% if not p[4] %} <span class="muted">({{ _("unchanged, previous copy reused") }})</span>{% endif %}</li>{% else %}<li class="muted">—</li>{% endfor %}</ul>
+<h2>{{ _("Changes") }}</h2>
+<ul>{% for v in changes %}<li><a href="{{ url('/announcements/' ~ v.announcement_id) }}">{{ v.file_number_raw or '' }} {{ v.address_raw or '' }}</a> — {{ v.change_type }}</li>{% else %}<li class="muted">—</li>{% endfor %}</ul>
+<h2>{{ _("Anomalies") }}</h2>
+<ul>{% for a in anomalies %}<li>{{ _(labels.get(a.kind, a.kind)) }} — <code class="small">{{ a.details|tojson }}</code></li>{% else %}<li class="muted">—</li>{% endfor %}</ul>
+{% endblock %}

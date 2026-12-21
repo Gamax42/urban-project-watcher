@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ _("Notification channels") }}</h1>
+<p class="muted">{{ _("Channels are where your alerts are delivered. Choose them for each alert.") }}</p>
+<table>
+  <thead><tr><th>{{ _("Type") }}</th><th>{{ _("Name") }}</th><th>{{ _("Destination") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for c in channels %}
+  <tr>
+    <td>{{ _("Email") if c.type == 'email' else 'Discord' }}</td>
+    <td>{{ c.label or '—' }}</td>
+    <td class="ellipsis">{{ c.target if c.type == 'email' else c.target[:60] ~ '…' }}</td>
+    <td>{{ _("Enabled") if c.enabled else _("Disabled") }}</td>
+    <td class="nowrap">
+      <button class="small outline" hx-post="{{ url('/channels/' ~ c.id ~ '/test') }}" hx-target="#test-{{ c.id }}">{{ _("Send a test") }}</button>
+      <span id="test-{{ c.id }}"></span>
+      <form method="post" action="{{ url('/channels/' ~ c.id ~ '/toggle') }}" class="inline">{{ m.csrf() }}<button class="small secondary outline">{{ _("Disable") if c.enabled else _("Enable") }}</button></form>
+      <form method="post" action="{{ url('/channels/' ~ c.id ~ '/delete') }}" class="inline" data-confirm="{{ _('Delete this channel?') }}">{{ m.csrf() }}<button class="small contrast outline">{{ _("Delete") }}</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">{{ _("No channel yet.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>{{ _("Add a channel") }}</h2>
+{{ m.errors_box(errors) }}
+<form method="post" action="{{ url('/channels') }}">
+  {{ m.csrf() }}
+  <div class="grid">
+    <label>{{ _("Type") }}
+      <select name="type">
+        <option value="email" {% if form.type == 'email' %}selected{% endif %}>{{ _("Email") }}</option>
+        <option value="discord" {% if form.type == 'discord' %}selected{% endif %}>Discord</option>
+      </select>
+    </label>
+    <label>{{ _("Name") }}<input type="text" name="label" value="{{ form.label or '' }}" placeholder="{{ _('e.g. Personal email') }}"></label>
+  </div>
+  <label>{{ _("Email address or Discord webhook URL") }}<input type="text" name="target" value="{{ form.target or '' }}" required></label>
+  <details>
+    <summary>{{ _("How to get a Discord webhook URL?") }}</summary>
+    <p class="small">{{ _("In Discord, open the settings of the channel that will receive the alerts, then Integrations → Webhooks → New webhook, and copy its URL. A test message is sent when you add it.") }}</p>
+  </details>
+  <button type="submit">{{ _("Add") }}</button>
+</form>
+{% endblock %}

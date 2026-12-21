@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ _("System") }}</h1>
+<h2>{{ _("Status") }}</h2>
+<table>
+  <tr><th>{{ _("Version") }}</th><td>{{ app_version }}</td></tr>
+  <tr><th>{{ _("Uptime") }}</th><td>{{ uptime }}</td></tr>
+  <tr><th>{{ _("Database size") }}</th><td>{{ db_size }}</td></tr>
+  <tr><th>{{ _("Data directory") }}</th><td><code>{{ config_dir }}</code></td></tr>
+</table>
+
+<h2>{{ _("Scheduled tasks") }}</h2>
+<table>
+  <thead><tr><th>{{ _("Task") }}</th><th>{{ _("Next run") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for job in jobs %}
+  <tr>
+    <td>{{ _(task_labels.get(job.kind, job.kind)) }}{% if job.municipality %} — {{ job.municipality }}{% endif %}</td>
+    <td>{{ fmt_dt(job.next_run) if job.next_run else '—' }}</td>
+    <td><form method="post" action="{{ url('/admin/system/run') }}" class="inline">{{ m.csrf() }}<input type="hidden" name="job" value="{{ job.id }}"><button class="small outline">{{ _("Run now") }}</button></form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">{{ _("The scheduler is not running.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>{{ _("Backups") }}</h2>
+<form method="post" action="{{ url('/admin/system/backup') }}">{{ m.csrf() }}<button class="outline">{{ _("Create a backup now") }}</button></form>
+<table class="small">
+  <thead><tr><th>{{ _("File") }}</th><th>{{ _("Date") }}</th><th>{{ _("Size") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for b in backups %}
+  <tr>
+    <td><a href="{{ url('/admin/system/backups/' ~ b.name) }}">{{ b.name }}</a></td>
+    <td>{{ b.date.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ b.size }}</td>
+    <td class="nowrap">
+      <form method="post" action="{{ url('/admin/system/restore') }}" class="inline" data-confirm="{{ _('Restore this backup? The current data will be replaced and the application will restart.') }}">{{ m.csrf() }}<input type="hidden" name="name" value="{{ b.name }}"><button class="small secondary outline">{{ _("Restore") }}</button></form>
+      <form method="post" action="{{ url('/admin/system/backups/' ~ b.name ~ '/delete') }}" class="inline" data-confirm="{{ _('Delete this backup?') }}">{{ m.csrf() }}<button class="small contrast outline">{{ _("Delete") }}</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">{{ _("No backup yet.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<form method="post" action="{{ url('/admin/system/restore') }}" enctype="multipart/form-data" data-confirm="{{ _('Restore this backup? The current data will be replaced and the application will restart.') }}">
+  {{ m.csrf() }}
+  <label>{{ _("Restore from a file") }}<input type="file" name="archive" accept=".zip" required></label>
+  <button type="submit" class="secondary outline">{{ _("Upload and restore") }}</button>
+</form>
+<p class="small muted">{{ _("The application must run in Docker with a restart policy so that it restarts after a restore.") }}</p>
+
+<h2>{{ _("Logs") }}</h2>
+<p>{% for f in log_files %}<a href="{{ url('/admin/system/logs/' ~ f) }}">{{ f }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<pre class="logs">{{ log_tail }}</pre>
+{% endblock %}

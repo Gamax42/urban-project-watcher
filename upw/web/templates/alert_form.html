@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block head %}
+<link rel="stylesheet" href="{{ url('/static/vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block content %}
+<p>{% if alert %}<a href="{{ url('/alerts/' ~ alert.id) }}">← {{ alert.name }}</a>{% else %}<a href="{{ url('/alerts') }}">← {{ _("My alerts") }}</a>{% endif %}</p>
+<h1>{{ _("Edit the alert") if alert else _("New alert") }}</h1>
+{{ m.errors_box(errors) }}
+<form method="post" action="{{ url('/alerts/' ~ alert.id ~ '/edit') if alert else url('/alerts/new') }}" id="alert-form" data-upw-init="alertForm" data-geocode-url="{{ url('/api/geocode') }}">
+  {{ m.csrf() }}
+  <label>{{ _("Name") }}<input type="text" name="name" value="{{ form.name }}" placeholder="{{ _('e.g. Around my home') }}"></label>
+  <fieldset>
+    <legend>{{ _("Zone") }}</legend>
+    <label><input type="radio" name="match_type" value="text" {% if form.match_type == 'text' %}checked{% endif %}> {{ _("By address text") }}</label>
+    <label><input type="radio" name="match_type" value="radius" {% if form.match_type == 'radius' %}checked{% endif %}> {{ _("By distance around a point") }}</label>
+  </fieldset>
+  <div data-mode="text">
+    <label>{{ _("Street or address") }}
+      <input type="text" name="query_text" value="{{ form.query_text }}" placeholder="{{ _('e.g. rue de Brumeval, or rue de Brumeval 10') }}">
+      <small>{{ _("As vague as a street name or as precise as a full address. Case, accents and the street type (rue, avenue…) are ignored.") }}</small>
+    </label>
+  </div>
+  <div data-mode="radius">
+    <label>{{ _("Search for an address") }}
+      <span role="group"><input type="search" id="place-search" placeholder="{{ _('Address, place…') }}"><button type="button" id="place-search-btn" class="outline">{{ _("Search") }}</button></span>
+    </label>
+    <ul id="place-results" class="results"></ul>
+    <p class="small muted">{{ _("Or click on the map to choose the centre.") }}</p>
+    <div id="alert-map" class="minimap" data-no-result="{{ _('No result') }}" data-error="{{ _('Search unavailable') }}"></div>
+    <input type="hidden" name="latitude" value="{{ form.latitude }}">
+    <input type="hidden" name="longitude" value="{{ form.longitude }}">
+    <label>{{ _("Centre") }}<input type="text" name="center_label" value="{{ form.center_label }}"></label>
+    <label>{{ _("Radius") }}
+      <select name="radius_m">{% for r in radius_choices %}<option value="{{ r }}" {% if form.radius_m|string == r|string %}selected{% endif %}>{{ r }} m</option>{% endfor %}</select>
+    </label>
+  </div>
+  {% if municipalities|length > 1 %}
+  <label>{{ _("Municipality") }}
+    <select name="municipality_id"><option value="">{{ _("All") }}</option>{% for mu in municipalities %}<option value="{{ mu.id }}" {% if form.municipality_id == mu.id|string %}selected{% endif %}>{{ mu.name }}</option>{% endfor %}</select>
+  </label>
+  {% endif %}
+  <fieldset>
+    <legend>{{ _("Notify me on") }}</legend>
+    {% for c in channels %}
+    <label><input type="checkbox" name="channel_ids" value="{{ c.id }}" {% if c.id|string in form.channel_ids %}checked{% endif %}> {{ c.label or (_("Email") if c.type == 'email' else 'Discord') }} <span class="muted small">({{ c.target if c.type == 'email' else 'Discord' }})</span></label>
+    {% else %}
+    <p class="warning-text">{{ _("You have no notification channel yet.") }} <a href="{{ url('/channels') }}">{{ _("Add a channel") }}</a></p>
+    {% endfor %}
+  </fieldset>
+  <label><input type="checkbox" name="enabled" value="1" {% if form.enabled %}checked{% endif %}> {{ _("Enabled") }}</label>
+  <button type="submit">{{ _("Save") }}</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url('/static/vendor/leaflet/leaflet.js') }}"></script>
+{% endblock %}

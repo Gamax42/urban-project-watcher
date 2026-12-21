@@ -1,0 +1,34 @@
+{#- Live progress of the current (or last) run of a municipality; polls itself while running. -#}
+<div id="live-{{ code }}" class="runlive"
+     {% if running %}hx-get="{{ url('/admin/runs/live') }}?code={{ code }}&was_running=1" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+{% if prog %}
+  {% set phases = {
+    'starting': _("Starting…"),
+    'fetching': _("Reading the pages of the site"),
+    'processing': _("Processing the announcements"),
+    'geocoding': _("Locating the addresses"),
+    'notifying': _("Sending the notifications"),
+    'done': _("Finished"),
+  } %}
+  <div class="runlive-head">
+    <strong>{{ _("Run #%(id)s", id=prog.run_id) }}</strong>
+    <span>{{ phases.get(prog.phase, prog.phase) }}</span>
+    {% if prog.total and prog.phase in ('fetching', 'geocoding') %}
+      <span class="muted">
+        {%- if prog.phase == 'fetching' %}{{ _("page %(done)s of %(total)s", done=prog.done, total=prog.total) }}
+        {%- else %}{{ _("address %(done)s of %(total)s", done=prog.done, total=prog.total) }}{% endif -%}
+      </span>
+    {% endif %}
+    {% if prog.wait_seconds %}<span class="muted">· {{ _("waiting %(seconds)s s (crawl delay asked by the site)", seconds=prog.wait_seconds) }}</span>{% endif %}
+    {% if not running %}<a href="{{ url('/admin/runs/' ~ prog.run_id) }}">{{ _("Details") }}</a>{% endif %}
+  </div>
+  {% if running %}
+    {% if prog.percent is not none %}<progress value="{{ prog.percent }}" max="100"></progress>{% else %}<progress></progress>{% endif %}
+  {% endif %}
+  <details {% if running %}open{% endif %}>
+    <summary class="small">{{ _("Log") }}</summary>
+    <pre class="runlog">{% for line in prog.lines %}<span class="lvl-{{ line.level|lower }}">{{ fmt_time(line.at) }} {{ line.message }}</span>
+{% else %}<span class="muted">—</span>{% endfor %}</pre>
+  </details>
+{% endif %}
+</div>

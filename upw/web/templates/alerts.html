@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<div class="headline">
+  <h1>{{ _("My alerts") }}</h1>
+  <a href="{{ url('/alerts/new') }}" role="button">{{ _("New alert") }}</a>
+</div>
+<p class="muted">{{ _("You are notified when a new announcement matches one of your alerts.") }}</p>
+{% if not user.channels %}<p class="notice warning">{{ _("You have no notification channel yet.") }} <a href="{{ url('/channels') }}">{{ _("Add a channel") }}</a></p>{% endif %}
+<table>
+  <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Zone") }}</th><th>{{ _("Channels") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for a in alerts %}
+  <tr>
+    <td><a href="{{ url('/alerts/' ~ a.id) }}" title="{{ _('Show the announcements this alert matches') }}">{{ a.name }}</a></td>
+    <td>{% if a.match_type == 'text' %}{{ _("Address contains “%(text)s”", text=a.query_text) }}{% else %}{{ _("Within %(radius)s m of %(place)s", radius=a.radius_m, place=a.center_label) }}{% endif %}</td>
+    <td>{% for c in a.channels %}{{ c.label or (_("Email") if c.type == 'email' else 'Discord') }}{% if not loop.last %}, {% endif %}{% else %}<span class="warning-text">{{ _("None") }}</span>{% endfor %}</td>
+    <td>{{ _("Enabled") if a.enabled else _("Disabled") }}</td>
+    <td class="nowrap"><a href="{{ url('/alerts/' ~ a.id ~ '/edit') }}" role="button" class="small outline">{{ _("Edit") }}</a> <form method="post" action="{{ url('/alerts/' ~ a.id ~ '/delete') }}" class="inline" data-confirm="{{ _('Delete this alert?') }}">{{ m.csrf() }}<button class="small contrast outline">{{ _("Delete") }}</button></form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">{{ _("No alert yet.") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if recent %}
+<h2>{{ _("Recent notifications") }}</h2>
+<table class="small">
+  <thead><tr><th>{{ _("Date") }}</th><th>{{ _("Announcement") }}</th><th>{{ _("Alert") }}</th><th>{{ _("Status") }}</th></tr></thead>
+  <tbody>
+  {% for n in recent %}
+  <tr>
+    <td class="nowrap">{{ fmt_dt(n.sent_at or n.created_at) }}</td>
+    <td><a href="{{ url('/announcements/' ~ n.announcement_id) }}">{{ n.announcement.address_raw }}</a></td>
+    <td>{{ n.alert.name }}</td>
+    <td>{% if n.status == 'sent' %}{{ _("Sent") }}{% elif n.status == 'failed' %}<span class="warning-text" title="{{ n.error or '' }}">{{ _("Failed") }}</span>{% elif n.status == 'held' %}{{ _("On hold") }}{% elif n.status == 'discarded' %}{{ _("Discarded") }}{% else %}{{ _("Pending") }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

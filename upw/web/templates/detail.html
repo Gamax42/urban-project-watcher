@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block head %}
+<link rel="stylesheet" href="{{ url('/static/vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block content %}
+<p><a href="{{ url('/') }}">← {{ _("Announcements") }}</a></p>
+<hgroup>
+  <h1>{{ ann.address_raw or ann.file_number_raw or _("Announcement") }}</h1>
+  <p>{{ m.badges(ann, state, is_new) }}</p>
+</hgroup>
+<div class="grid detail">
+  <div>
+    <table>
+      <tr><th>{{ _("File number") }}</th><td>{{ ann.file_number_raw or '—' }}</td></tr>
+      <tr><th>{{ _("Address") }}</th><td>{{ ann.address_raw or '—' }}
+        {% if ann.addresses|length > 1 %}
+        <ul class="small">{% for a in ann.addresses %}<li>{{ a.raw }}{% if a.geocode_status in ('failed', 'pending') %} <span class="muted">({{ _("not located") }})</span>{% endif %}</li>{% endfor %}</ul>
+        {% endif %}
+      </td></tr>
+      {% if ann.locality %}<tr><th>{{ _("Locality") }}</th><td>{{ ann.postcode or '' }} {{ ann.locality }}</td></tr>{% endif %}
+      <tr><th>{{ _("Works") }}</th><td>{{ ann.subject or '—' }}</td></tr>
+      <tr><th>{{ _("Claim period") }}</th><td>{{ m.period(ann) }}
+        {% if ann.date_corrected %}<br><small class="warning-text">{{ _("Corrected automatically. Published values: %(start)s to %(end)s.", start=ann.claim_start_raw or '?', end=ann.claim_end_raw or '?') }}</small>{% endif %}
+      </td></tr>
+      <tr><th>{{ _("Municipality") }}</th><td>{{ ann.municipality.name }}</td></tr>
+      <tr><th>{{ _("Detected") }}</th><td>{{ fmt_dt(ann.first_seen_at) }}{% if ann.initial_import %} <span class="muted small">({{ _("initial import") }})</span>{% endif %}</td></tr>
+      <tr><th>{{ _("Last seen on the site") }}</th><td>{{ fmt_dt(ann.last_seen_at) }}</td></tr>
+      {% if ann.removed_at %}<tr><th>{{ _("Removed from the site") }}</th><td>{{ fmt_dt(ann.removed_at) }}</td></tr>{% endif %}
+      {% if ann.data_warning %}<tr><th>{{ _("Data problems") }}</th><td class="warning-text">{{ m.warning_text(ann) }}</td></tr>{% endif %}
+      {% if ann.field_overrides %}<tr><th>{{ _("Manual corrections") }}</th><td>{{ ann.field_overrides|length }}</td></tr>{% endif %}
+    </table>
+    <p class="actions">
+      {% if ann.source_url %}<a href="{{ ann.source_url }}" target="_blank" rel="noopener noreferrer" role="button" class="outline">{{ _("View on the municipality site") }}</a>{% endif %}
+      {% if ann.latitude is not none %}
+      <a role="button" href="{{ url('/alerts/new') }}?lat={{ ann.latitude }}&lon={{ ann.longitude }}&label={{ (ann.address_raw or '')|urlencode }}&municipality={{ ann.municipality_id }}">{{ _("Create an alert around this place") }}</a>
+      {% endif %}
+      {% if user.is_admin %}<a role="button" class="secondary outline" href="{{ url('/admin/announcements/' ~ ann.id ~ '/edit') }}">{{ _("Correct") }}</a>{% endif %}
+    </p>
+  </div>
+  <div>
+    {% if points %}
+    <div id="minimap" class="minimap" data-upw-init="miniMap" data-points='{{ points|tojson }}' data-approx="{{ _('Approximate location') }}"></div>
+    {% if ann.position_precision and ann.position_precision != 'house' %}<p class="small muted">{{ _("Approximate location") }}</p>{% endif %}
+    {% else %}
+    <p class="notice warning">{{ _("This announcement could not be located on the map.") }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if related %}
+<h2>{{ _("Other announcements for the same file") }}</h2>
+<ul>
+{% for r in related %}
+  <li><a href="{{ url('/announcements/' ~ r.id) }}">{{ r.file_number_raw }} — {{ r.address_raw }}</a> · {{ m.period(r) }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>{{ _("History") }}</h2>
+<table class="small">
+  <thead><tr><th>{{ _("Version") }}</th><th>{{ _("Date") }}</th><th>{{ _("Change") }}</th><th>{{ _("Published content") }}</th></tr></thead>
+  <tbody>
+  {% for v in versions %}
+  <tr>
+    <td>{{ v.version }}</td>
+    <td class="nowrap">{{ fmt_dt(v.detected_at) }}</td>
+    <td>{% if v.change_type == 'created' %}{{ _("Detected") }}{% elif v.change_type == 'updated' %}{{ _("Updated by the municipality") }}{% elif v.change_type == 'removed' %}{{ _("Removed from the site") }}{% elif v.change_type == 'reappeared' %}{{ _("Back on the site") }}{% elif v.change_type == 'replaced' %}{{ _("Republished by the municipality") }}{% elif v.change_type == 'override' %}{{ _("Manual correction") }}{% else %}{{ v.change_type }}{% endif %}</td>
+    <td>{% if v.change_type in ('created', 'updated', 'replaced') %}{{ v.file_number_raw or '' }} · {{ v.address_raw or '' }} · {{ v.subject or '' }} · {{ (v.raw_payload or {}).get('claim_start') or '?' }} → {{ (v.raw_payload or {}).get('claim_end') or '?' }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url('/static/vendor/leaflet/leaflet.js') }}"></script>
+{% endblock %}

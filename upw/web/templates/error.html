@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  {% if status == 404 %}
+  <h1>{{ _("Page not found") }}</h1>
+  {% elif status == 403 %}
+  <h1>{{ _("Access denied") }}</h1>
+  {% else %}
+  <h1>{{ _("The request could not be processed") }}</h1>
+  <p>{{ _("Go back to the previous page and try again.") }}</p>
+  {% endif %}
+  <p><a href="{{ url('/') }}">{{ _("Back to the announcements") }}</a></p>
+</article>
+{% endblock %}

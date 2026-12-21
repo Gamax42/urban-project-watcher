@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ _("Users") }}</h1>
+{% if temp_password %}
+<div class="notice success">
+  <p>{{ _("Temporary password for %(email)s:", email=temp_password[0]) }} <code class="password">{{ temp_password[1] }}</code></p>
+  <p class="small">{{ _("Give it to the user: they will have to choose a new password at their first login. It will not be shown again.") }}</p>
+</div>
+{% endif %}
+<table>
+  <thead><tr><th>{{ _("Email address") }}</th><th>{{ _("Name") }}</th><th>{{ _("Role") }}</th><th>{{ _("Active") }}</th><th>{{ _("Last login") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.email }}</td>
+    <td>{{ u.display_name }}</td>
+    {% if u.id == user.id %}
+    <td>{{ _("Administrator") }}</td><td>✓</td>
+    {% else %}
+    <td colspan="2">
+      <form method="post" action="{{ url('/admin/users/' ~ u.id ~ '/update') }}" class="inline rowform">
+        {{ m.csrf() }}
+        <select name="role">
+          <option value="user" {% if u.role == 'user' %}selected{% endif %}>{{ _("User") }}</option>
+          <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>{{ _("Administrator") }}</option>
+        </select>
+        <label><input type="checkbox" name="is_active" value="1" {% if u.is_active %}checked{% endif %}> {{ _("Active") }}</label>
+        <button class="small outline">{{ _("Save") }}</button>
+      </form>
+    </td>
+    {% endif %}
+    <td class="nowrap">{{ fmt_dt(u.last_login_at) if u.last_login_at else '—' }}</td>
+    <td class="nowrap">
+      {% if u.id != user.id %}
+      <form method="post" action="{{ url('/admin/users/' ~ u.id ~ '/reset-password') }}" class="inline" data-confirm="{{ _('Reset the password of this user?') }}">{{ m.csrf() }}<button class="small secondary outline">{{ _("Reset password") }}</button></form>
+      <form method="post" action="{{ url('/admin/users/' ~ u.id ~ '/delete') }}" class="inline" data-confirm="{{ _('Delete this user and all their alerts?') }}">{{ m.csrf() }}<button class="small contrast outline">{{ _("Delete") }}</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>{{ _("Create a user") }}</h2>
+{{ m.errors_box(errors) }}
+<form method="post" action="{{ url('/admin/users') }}">
+  {{ m.csrf() }}
+  <div class="grid">
+    <label>{{ _("Email address") }}<input type="email" name="email" value="{{ form.email or '' }}" required></label>
+    <label>{{ _("Display name") }}<input type="text" name="display_name" value="{{ form.display_name or '' }}"></label>
+    <label>{{ _("Role") }}
+      <select name="role"><option value="user">{{ _("User") }}</option><option value="admin" {% if form.role == 'admin' %}selected{% endif %}>{{ _("Administrator") }}</option></select>
+    </label>
+  </div>
+  <button type="submit">{{ _("Create") }}</button>
+</form>
+{% endblock %}

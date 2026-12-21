@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block head %}
+<link rel="stylesheet" href="{{ url('/static/vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block content %}
+<p><a href="{{ url('/announcements/' ~ ann.id) }}">← {{ _("Back to the announcement") }}</a></p>
+<h1>{{ _("Correct the announcement") }}</h1>
+<p class="muted">{{ _("Corrections take precedence over the municipality site. If the site later changes a corrected field, an anomaly tells you.") }}</p>
+{{ m.errors_box(errors) }}
+{% set ov = ann.field_overrides or {} %}
+<form method="post" action="{{ url('/admin/announcements/' ~ ann.id ~ '/edit') }}">
+  {{ m.csrf() }}
+  {% for name, label, value, kind in [
+      ('file_number_raw', _("File number"), ann.file_number_raw or '', 'text'),
+      ('address_raw', _("Address"), ann.address_raw or '', 'text'),
+      ('claim_start', _("Start of the claim period"), ann.claim_start.isoformat() if ann.claim_start else '', 'date'),
+      ('claim_end', _("End of the claim period"), ann.claim_end.isoformat() if ann.claim_end else '', 'date')] %}
+  <label>{{ label }}
+    <input type="{{ kind }}" name="{{ name }}" value="{{ value }}">
+    {% if name in ov %}
+    <small>{{ _("Manually corrected. Value from the site: %(value)s", value=ov[name].get('source') or '—') }}
+      <label class="inline"><input type="checkbox" name="clear_{{ name }}" value="1"> {{ _("Remove the correction") }}</label></small>
+    {% endif %}
+  </label>
+  {% endfor %}
+  <fieldset>
+    <legend>{{ _("Position") }}</legend>
+    <p class="small muted">{{ _("Click on the map to place the announcement.") }}</p>
+    <div id="edit-map" class="minimap" data-upw-init="pickMap" data-lat="{{ ann.latitude if ann.latitude is not none else '' }}" data-lon="{{ ann.longitude if ann.longitude is not none else '' }}"></div>
+    <input type="hidden" name="latitude" value="{{ ann.latitude if ann.latitude is not none else '' }}">
+    <input type="hidden" name="longitude" value="{{ ann.longitude if ann.longitude is not none else '' }}">
+    {% if 'position' in ov %}<label><input type="checkbox" name="clear_position" value="1"> {{ _("Remove the manual position") }}</label>{% endif %}
+  </fieldset>
+  <button type="submit">{{ _("Save") }}</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url('/static/vendor/leaflet/leaflet.js') }}"></script>
+{% endblock %}

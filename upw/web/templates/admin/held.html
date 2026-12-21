@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+<h1>{{ _("Held alerts") }}</h1>
+<p class="muted">{{ _("When a run finds unusually many new announcements (site migration, parser error…), their alerts are held until you decide to send or discard them.") }}</p>
+{% if groups %}
+<form method="post" action="{{ url('/admin/held') }}">
+  {{ m.csrf() }}
+  <table class="small">
+    <thead><tr><th></th><th>{{ _("Announcement") }}</th><th>{{ _("Detected") }}</th><th>{{ _("Notifications") }}</th></tr></thead>
+    <tbody>
+    {% for group in groups %}
+    {% set ann = group[0].announcement %}
+    <tr>
+      <td><input type="checkbox" name="announcement_ids" value="{{ ann.id }}"></td>
+      <td><a href="{{ url('/announcements/' ~ ann.id) }}">{{ ann.file_number_raw or '' }} — {{ ann.address_raw or '' }}</a></td>
+      <td class="nowrap">{{ fmt_dt(ann.first_seen_at) }}</td>
+      <td>{{ group|length }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="actions">
+    <button type="submit" name="action" value="send">{{ _("Send the selection") }}</button>
+    <button type="submit" name="action" value="discard" class="secondary outline">{{ _("Discard the selection") }}</button>
+    <button type="submit" name="action" value="send" onclick="this.form.all.value='1'" class="outline">{{ _("Send all") }}</button>
+    <button type="submit" name="action" value="discard" onclick="this.form.all.value='1'" class="contrast outline">{{ _("Discard all") }}</button>
+  </div>
+  <input type="hidden" name="all" value="0">
+</form>
+{% else %}
+<p>{{ _("No held alert.") }}</p>
+{% endif %}
+{% endblock %}

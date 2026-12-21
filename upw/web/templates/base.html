@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <script src="{{ url('/static/theme.js') }}"></script>
+  <title>{% block title %}{{ _("Urban Project Watcher") }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url('/static/vendor/pico.min.css') }}">
+  <link rel="stylesheet" href="{{ url('/static/app.css') }}">
+  <link rel="icon" href="{{ url('/static/favicon.svg') }}" type="image/svg+xml">
+  {% block head %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf_token }}"}'>
+  <header class="topbar">
+    <nav class="container-fluid">
+      <ul>
+        <li><a href="{{ url('/') }}" class="brand"><img src="{{ url('/static/favicon.svg') }}" alt="" width="22" height="22"> {{ _("Urban Project Watcher") }}</a></li>
+      </ul>
+      {% if user %}
+      <ul class="mainnav">
+        <li><a href="{{ url('/') }}" {% if view == 'list' %}aria-current="page"{% endif %}>{{ _("Announcements") }}</a></li>
+        <li><a href="{{ url('/map') }}" {% if view == 'map' %}aria-current="page"{% endif %}>{{ _("Map") }}</a></li>
+        <li><a href="{{ url('/alerts') }}">{{ _("My alerts") }}</a></li>
+        <li><button type="button" class="theme-toggle" data-theme-toggle title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Switch between light and dark theme') }}"><svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></li>
+        <li>
+          <details class="dropdown">
+            <summary>{{ user.label }}</summary>
+            <ul dir="rtl">
+              <li><a href="{{ url('/account') }}">{{ _("My account") }}</a></li>
+              <li><a href="{{ url('/channels') }}">{{ _("Notification channels") }}</a></li>
+              {% if user.is_admin %}
+              <li><a href="{{ url('/admin/runs') }}">{{ _("Data collection") }}</a></li>
+              <li><a href="{{ url('/admin/anomalies') }}">{{ _("Anomalies") }}</a></li>
+              <li><a href="{{ url('/admin/held') }}">{{ _("Held alerts") }}</a></li>
+              <li><a href="{{ url('/admin/unlocated') }}">{{ _("Unlocated announcements") }}</a></li>
+              <li><a href="{{ url('/admin/users') }}">{{ _("Users") }}</a></li>
+              <li><a href="{{ url('/admin/settings') }}">{{ _("Settings") }}</a></li>
+              <li><a href="{{ url('/admin/system') }}">{{ _("System") }}</a></li>
+              {% endif %}
+              <li>
+                <form method="post" action="{{ url('/logout') }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="linklike">{{ _("Log out") }}</button>
+                </form>
+              </li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+      {% else %}
+      <ul>
+        <li><button type="button" class="theme-toggle" data-theme-toggle title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Switch between light and dark theme') }}"><svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></li>
+        {% for code, name in locales %}
+        <li><a href="{{ url('/lang/' ~ code) }}?next={{ request.url.path[(request.scope.get('root_path') or '')|length:] }}" {% if code == locale %}aria-current="page"{% endif %}>{{ name }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="{% block main_class %}container{% endblock %}">
+    {% if user and user.is_admin %}
+      {% if external_url_missing %}
+      <p class="notice warning">{{ _("No external URL is configured: notifications are sent without a link to the announcement.") }} <a href="{{ url('/admin/settings') }}">{{ _("Settings") }}</a></p>
+      {% endif %}
+      {% if full_scrape_disabled %}
+      <p class="notice warning">{{ _("Pagination is disabled: only the first page of each site is read, so removals and changes to older announcements are not detected.") }}</p>
+      {% endif %}
+    {% endif %}
+    {% for level, message in flashes %}
+    <p class="notice {{ level }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container small muted">Urban Project Watcher {{ version }} · {{ _("Map data © OpenStreetMap contributors") }}</footer>
+  <script src="{{ url('/static/vendor/htmx.min.js') }}"></script>
+  <script src="{{ url('/static/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

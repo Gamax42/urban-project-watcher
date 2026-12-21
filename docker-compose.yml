@@ -1,0 +1,15 @@
+services:
+  urban-project-watcher:
+    build: .
+    image: urban-project-watcher:latest
+    container_name: urban-project-watcher
+    restart: unless-stopped
+    environment:
+      - PUID=1000      # run `id` to find yours
+      - PGID=1000
+      - UMASK=022
+      - TZ=Europe/Brussels
+    volumes:
+      - ./config:/config
+    ports:
+      - "8785:8785"
