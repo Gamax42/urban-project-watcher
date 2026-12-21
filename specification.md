@@ -22,7 +22,6 @@ Surveiller automatiquement les annonces de projets urbanistiques publiées par l
 - Autres canaux de notification (Telegram, ntfy…) (voir §9.4).
 - Alertes sur modification d'annonce ou rappel avant fin de réclamation.
 - Inscription libre, confirmation d'email, réinitialisation de mot de passe par email.
-- Publication de l'image dans un registre.
 
 ## 2. Architecture générale
 
@@ -576,15 +575,14 @@ Ils sont stockés dans `/config`. Chacun peut être **forcé par une variable d'
 - Au démarrage : migrations Alembic, génération de la clé secrète si absente, puis lancement d'uvicorn (1 worker, nécessaire pour le scheduler in-process).
 - Un seul volume, **`/config`** : base, paramètres, journaux, sauvegardes.
 - `HEALTHCHECK` sur `/ping` (pas d'authentification, répond `{"status":"OK"}`).
-- Build local en v1 (`docker compose build`). Architecture cible : **amd64**.
+- Image publiée sur **GitHub Container Registry** (`ghcr.io/gamax42/urban-project-watcher`) par GitHub Actions, après les tests et une vérification du démarrage : `latest` à chaque push sur `main`, `X.Y.Z` et `X.Y` pour un tag `vX.Y.Z`. Architecture cible : **amd64**.
 
 ### 12.2 docker-compose.yml (principe)
 
 ```yaml
 services:
   urban-project-watcher:
-    build: .
-    image: urban-project-watcher:latest
+    image: ghcr.io/gamax42/urban-project-watcher:latest
     container_name: urban-project-watcher
     restart: unless-stopped
     environment:

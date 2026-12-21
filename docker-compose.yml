@@ -1,12 +1,11 @@
 services:
   urban-project-watcher:
-    build: .
-    image: urban-project-watcher:latest
+    image: ghcr.io/gamax42/urban-project-watcher:latest
     container_name: urban-project-watcher
     restart: unless-stopped
     environment:
-      - PUID=1000      # run `id` to find yours
-      - PGID=1000
+      - PUID=1000      # user that owns ./config: run `id` to find yours
+      - PGID=1000      # group of that user
       - UMASK=022
       - TZ=Europe/Brussels
     volumes:

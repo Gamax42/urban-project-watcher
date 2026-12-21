@@ -34,32 +34,55 @@ Supported municipalities: **Liège** (Belgium). Each municipality is handled by 
 
 ## Installation
 
-1. Copy this repository to a folder on the server.
-2. Find the IDs of the user that should own the data with `id <user>`, and put them in `PUID` / `PGID` in `docker-compose.yml`.
-3. In that folder, run `docker compose up -d --build`.
+You need Docker with Docker Compose, on an amd64 (x86-64) machine. The image is published on the [GitHub Container Registry](https://github.com/Gamax42/urban-project-watcher/pkgs/container/urban-project-watcher), so there is no need to download the source code.
+
+1. Create a folder for the application, and save this file in it as `docker-compose.yml`:
+
+   ```yaml
+   services:
+     urban-project-watcher:
+       image: ghcr.io/gamax42/urban-project-watcher:latest
+       container_name: urban-project-watcher
+       restart: unless-stopped
+       environment:
+         - PUID=1000      # user that owns ./config: run `id` to find yours
+         - PGID=1000      # group of that user
+         - UMASK=022
+         - TZ=Europe/Brussels
+       volumes:
+         - ./config:/config
+       ports:
+         - "8785:8785"
+   ```
+
+2. Adapt it:
+   - `PUID` / `PGID`: the user and group that should own the data. Run `id` to find yours;
+   - `TZ`: your timezone;
+   - `ports`: to use another port, change the first number only, e.g. `"9000:8785"`.
+3. In that folder, start the application:
+
+   ```sh
+   docker compose up -d
+   ```
+
 4. Open `http://<server-ip>:8785` and create the administrator account.
 
 The first full scrape imports the existing announcements without sending any alert.
 
-### `docker-compose.yml`
+If something goes wrong, look at the logs with `docker compose logs -f`.
 
-```yaml
-services:
-  urban-project-watcher:
-    build: .
-    image: urban-project-watcher:latest
-    container_name: urban-project-watcher
-    restart: unless-stopped
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - UMASK=022
-      - TZ=Europe/Brussels
-    volumes:
-      - ./config:/config
-    ports:
-      - "8785:8785"
+### Updating
+
+```sh
+docker compose pull
+docker compose up -d
 ```
+
+The database is migrated automatically at startup.
+
+The `latest` tag follows the `main` branch. To stay on a given release, replace `latest` with its version number, when one has been published.
+
+### Data and backups
 
 `/config` contains:
 
@@ -140,7 +163,23 @@ After changing the dependencies in `pyproject.toml`, run `uv lock` and commit `u
 
 `python -m upw --dev` restarts the application when a Python or translation file changes. Templates, CSS and JavaScript changes only need a page refresh. `--no-scheduler` starts the web interface without any scheduled task.
 
-Project layout:
+To build and run the Docker image from the source code:
+
+```sh
+docker build -t urban-project-watcher:dev .
+docker run --rm -p 8785:8785 -v "$PWD/config:/config" urban-project-watcher:dev
+```
+
+### Publishing the image
+
+`.github/workflows/docker.yml` runs the tests, builds the image, checks that it starts, and publishes it to `ghcr.io/gamax42/urban-project-watcher`:
+
+- a push to `main` updates `latest`;
+- a tag such as `v0.2.0` publishes `0.2.0` and `0.2`. Set the same version in `pyproject.toml` and `upw/__init__.py` first;
+- a pull request is tested and built, but not published.
+
+### Project layout
+
 
 ```
 upw/
