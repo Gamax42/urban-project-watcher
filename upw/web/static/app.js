@@ -15,7 +15,11 @@
 
   function baseMap(el, center, zoom) {
     var map = L.map(el).setView(center || LIEGE, zoom || 13);
-    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
+    L.tileLayer(TILE_URL, {
+      maxZoom: 19,
+      attribution: ATTRIBUTION,
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    }).addTo(map);
     return map;
   }
 
