@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "urban-project-watcher"
-version = "0.1.0"
+version = "0.1.1"
 description = "Watch municipal urban planning announcements, map them and get notified about new projects near you."
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
