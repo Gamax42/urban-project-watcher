@@ -4,13 +4,21 @@
 <h1>{{ _("Notification channels") }}</h1>
 <p class="muted">{{ _("Channels are where your alerts are delivered. Choose them for each alert.") }}</p>
 <table>
-  <thead><tr><th>{{ _("Type") }}</th><th>{{ _("Name") }}</th><th>{{ _("Destination") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
+  <thead><tr><th>{{ _("Type") }}</th><th>{{ _("Name") }}</th><th>{{ _("Destination") }}</th><th>{{ _("Language") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
   <tbody>
   {% for c in channels %}
   <tr>
     <td>{{ _("Email") if c.type == 'email' else 'Discord' }}</td>
     <td>{{ c.label or '—' }}</td>
     <td class="ellipsis">{{ c.target if c.type == 'email' else c.target[:60] ~ '…' }}</td>
+    <td>
+      <form method="post" action="{{ url('/channels/' ~ c.id ~ '/locale') }}" class="inline" data-autosubmit>
+        {{ m.csrf() }}
+        <select name="locale" aria-label="{{ _('Language') }}">
+          {% for code, name in locales %}<option value="{{ code }}" {% if code == c.locale %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </form>
+    </td>
     <td>{{ _("Enabled") if c.enabled else _("Disabled") }}</td>
     <td class="nowrap">
       <button class="small outline" hx-post="{{ url('/channels/' ~ c.id ~ '/test') }}" hx-target="#test-{{ c.id }}">{{ _("Send a test") }}</button>
@@ -20,7 +28,7 @@
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="5" class="muted">{{ _("No channel yet.") }}</td></tr>
+  <tr><td colspan="6" class="muted">{{ _("No channel yet.") }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -37,6 +45,12 @@
       </select>
     </label>
     <label>{{ _("Name") }}<input type="text" name="label" value="{{ form.label or '' }}" placeholder="{{ _('e.g. Personal email') }}"></label>
+    <label>{{ _("Language") }}
+      <select name="locale">
+        {% for code, name in locales %}<option value="{{ code }}" {% if code == form.locale %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      <small>{{ _("Language of the messages sent to this channel.") }}</small>
+    </label>
   </div>
   <label>{{ _("Email address or Discord webhook URL") }}<input type="text" name="target" value="{{ form.target or '' }}" required></label>
   <details>

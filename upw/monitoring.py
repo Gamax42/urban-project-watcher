@@ -40,11 +40,11 @@ CONDITION_TITLES: dict[str, str] = {
 
 
 def notify_admins(build: Callable[[Translator], Message]) -> int:
-    """Send a message to every enabled channel of every active admin, in each admin's language."""
+    """Send a message to every enabled channel of every active admin, in each channel's language."""
     sent = 0
     with session_scope() as s:
         admins = s.scalars(select(User).where(User.role == Role.ADMIN, User.is_active.is_(True))).all()
-        targets = [(a.locale, c.type, c.target) for a in admins for c in a.channels if c.enabled]
+        targets = [(c.locale, c.type, c.target) for a in admins for c in a.channels if c.enabled]
     for locale, ctype, target in targets:
         try:
             get_notifier(ctype).send(target, build(translator(locale)))

@@ -83,7 +83,7 @@ def run(geocoder, mode="quick", **kw) -> ScrapeRun:
 def make_user_with_alerts(*alerts: dict, role="user") -> int:
     with session_scope() as s:
         user = User(email=f"{role}@example.org", password_hash="x", role=role, locale="fr")
-        channel = NotificationChannel(type="email", target=f"{role}@example.org")
+        channel = NotificationChannel(type="email", target=f"{role}@example.org", locale="fr")
         user.channels.append(channel)
         s.add(user)
         s.flush()
@@ -142,7 +142,7 @@ def test_new_announcement_triggers_grouped_alerts(geocoder, notifier):
     assert target == "user@example.org"
     assert "rue Firmin Testard 3" in message.title
     assert "Autour" in message.intro and "Ma rue" in message.intro
-    assert message.title.startswith("Nouveau projet")  # recipient's language (fr)
+    assert message.title.startswith("Nouveau projet")  # the channel's language (fr)
     assert uid
 
 

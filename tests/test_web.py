@@ -222,6 +222,13 @@ def test_channel_and_alert_crud(browser, monkeypatch):
     with session_scope() as s:
         channel_id = s.scalar(select(NotificationChannel.id))
 
+    with session_scope() as s:
+        assert s.get(NotificationChannel, channel_id).locale == "en"  # the account language
+    browser.post(f"/channels/{channel_id}/locale", {"locale": "fr"})
+    browser.post(f"/channels/{channel_id}/locale", {"locale": "xx"})  # unknown: ignored
+    with session_scope() as s:
+        assert s.get(NotificationChannel, channel_id).locale == "fr"
+
     resp = browser.post("/alerts/new", {"match_type": "text", "query_text": "  "})
     assert resp.status_code == 400
     resp = browser.post("/alerts/new", {"match_type": "text", "query_text": "Rue de Brumeval 10",

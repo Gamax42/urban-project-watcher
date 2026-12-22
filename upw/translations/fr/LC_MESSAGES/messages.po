@@ -1326,3 +1326,9 @@ msgstr "Exporter :"
 
 msgid "Download every announcement matching the filters"
 msgstr "Télécharger toutes les annonces correspondant aux filtres"
+
+msgid "Language of the messages sent to this channel."
+msgstr "Langue des messages envoyés sur ce canal."
+
+msgid "The channel language has been saved."
+msgstr "La langue du canal a été enregistrée."

@@ -125,7 +125,7 @@ async def alert_test(alert_id: int, request: Request, user: User = Depends(requi
     for channel in channels:
         name = channel.label or (tr("Email") if channel.type == "email" else "Discord")
         try:
-            await run_in_threadpool(send_alert_test, channel, ann, alert.name, user.locale)
+            await run_in_threadpool(send_alert_test, channel, ann, alert.name, channel.locale)
         except NotifierError as exc:
             results.append(f"<span class='err'>{escape(tr('%(channel)s: failed: %(error)s', channel=name, error=str(exc)))}</span>")
         else:

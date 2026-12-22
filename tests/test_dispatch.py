@@ -57,6 +57,18 @@ def test_matches_of_one_announcement_are_grouped_per_channel(monkeypatch):
     assert dispatch_pending() == 0  # nothing left
 
 
+def test_each_channel_gets_its_own_language(monkeypatch):
+    email, discord = RecordingNotifier(), RecordingNotifier()
+    monkeypatch.setitem(notifiers.NOTIFIERS, "email", email)
+    monkeypatch.setitem(notifiers.NOTIFIERS, "discord", discord)
+    make_pending(channel_types=("email", "discord"))
+    with session_scope() as s:  # the account is in English; only the Discord channel is set to French
+        s.scalar(select(NotificationChannel).where(NotificationChannel.type == "discord")).locale = "fr"
+    assert dispatch_pending() == 2
+    assert email.sent[0][1].fields[0].name == "Address"
+    assert discord.sent[0][1].fields[0].name == "Adresse"
+
+
 def test_failures_are_retried_then_given_up(monkeypatch):
     monkeypatch.setitem(notifiers.NOTIFIERS, "email", RecordingNotifier(fail=True))
     make_pending()

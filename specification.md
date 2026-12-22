@@ -389,6 +389,7 @@ user
 notification_channel
   id, user_id → user, type (email | discord)
   target (adresse email ou URL de webhook), label, enabled, verified_at
+  locale (en | fr, initialisée à la langue du compte du propriétaire)
 
 alert
   id, user_id → user, name, enabled
@@ -452,7 +453,7 @@ Toutes les dates/heures sont stockées en **UTC** et affichées dans le fuseau `
   2. sinon (page de connexion, assistant de premier lancement), l'en-tête `Accept-Language` du navigateur s'il correspond à une langue disponible ;
   3. sinon, la langue par défaut du paramètre §11.2 (`en`).
 - Un sélecteur de langue est visible sur la page de connexion. Un compte nouvellement créé prend la langue par défaut.
-- Les emails et messages Discord sont rédigés dans la langue du **destinataire**. Les notifications de surveillance (§4.7) sont envoyées dans la langue de chaque admin.
+- Les emails et messages Discord sont rédigés dans la langue du **canal** : elle est enregistrée sur le canal, choisie à l'ajout (langue du compte proposée par défaut) et modifiable ensuite dans la liste des canaux. Changer la langue du compte ne modifie pas celle des canaux existants. Cela permet, par exemple, d'envoyer en français sur un salon Discord partagé alors que le compte est en anglais. Les notifications de surveillance (§4.7) suivent la même règle, sur chaque canal des admins. Les messages de test utilisent la langue du canal testé.
 - Dates et nombres sont formatés selon la langue (Babel) : `12/22/2026` ou `Dec 22, 2026` en anglais, `22/12/2026` en français.
 - Les données des annonces restent dans leur langue d'origine (non traduites). Les libellés autour d'elles (« Claim period », « Période de réclamation »…) sont traduits.
 - Les tests vérifient que les deux catalogues sont complets (aucune chaîne manquante).
@@ -525,7 +526,7 @@ Les notifieurs implémentent une interface commune (`send(channel, message)`). A
 Inspiré des pages « System » de Sonarr/Radarr, accessibles à l'admin.
 
 - **Journaux** : sortie standard (visible avec `docker compose logs`) **et** fichiers rotatifs dans `/config/logs/` (ex. 5 × 1 Mo). Ils sont consultables et téléchargeables depuis l'interface. Le niveau de log (info / debug / trace) se règle dans les paramètres.
-- **Sauvegardes** : automatiques (quotidiennes par défaut), avec l'API de backup SQLite, qui reste cohérente même en cours d'écriture. Chaque sauvegarde est une archive `.zip` (base + configuration) dans `/config/backups/`, avec rétention configurable (14 par défaut). Depuis l'interface : lancer une sauvegarde manuelle, télécharger une archive, **restaurer** une archive (upload), ce qui redémarre l'application.
+- **Sauvegardes** : automatiques (quotidiennes par défaut), avec l'API de backup SQLite, qui reste cohérente même en cours d'écriture. Chaque sauvegarde est une archive `.zip` (base + configuration) dans `/config/backups/`, avec rétention configurable (14 par défaut). Une sauvegarde est aussi faite au démarrage avant chaque migration de la base (§12.1) ; elle compte dans la rétention comme les autres. Depuis l'interface : lancer une sauvegarde manuelle, télécharger une archive, **restaurer** une archive (upload), ce qui redémarre l'application.
 - **État** : version de l'application, durée de fonctionnement, taille de la base, chemin des données, prochaine exécution de chaque tâche planifiée (scraping, sauvegarde, nouveaux essais de géocodage), avec un bouton « Exécuter maintenant ».
 - Le dossier `/config` peut être inclus dans Hyper Backup.
 
@@ -572,7 +573,7 @@ Ils sont stockés dans `/config`. Chacun peut être **forcé par une variable d'
 
 - `Dockerfile` multi-stage basé sur `python:3.12-slim`. Les dépendances sont verrouillées dans `uv.lock` et installées avec `uv sync --frozen` : chaque build installe les mêmes versions.
 - Point d'entrée : ajuste les droits de `/config` selon `PUID`/`PGID`/`UMASK`, puis lance l'application sous cet utilisateur (jamais en root).
-- Au démarrage : migrations Alembic, génération de la clé secrète si absente, puis lancement d'uvicorn (1 worker, nécessaire pour le scheduler in-process).
+- Au démarrage : si une migration est en attente, sauvegarde de la base (`upw_backup_pre_migration_…`, voir §10), puis migrations Alembic ; si la sauvegarde échoue, la base n'est pas migrée et l'application ne démarre pas. Ensuite, génération de la clé secrète si absente, puis lancement d'uvicorn (1 worker, nécessaire pour le scheduler in-process).
 - Un seul volume, **`/config`** : base, paramètres, journaux, sauvegardes.
 - `HEALTHCHECK` sur `/ping` (pas d'authentification, répond `{"status":"OK"}`).
 - Image publiée sur **GitHub Container Registry** (`ghcr.io/gamax42/urban-project-watcher`) par GitHub Actions, après les tests et une vérification du démarrage : `X.Y.Z`, `X.Y` et `latest` pour un tag `vX.Y.Z` (`latest` désigne donc la dernière version publiée, pas `main`) ; `edge` et `sha-<commit>` à chaque push sur `main`. Architecture cible : **amd64**.

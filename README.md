@@ -78,7 +78,7 @@ docker compose pull
 docker compose up -d
 ```
 
-The database is migrated automatically at startup.
+The database is migrated automatically at startup. When a new version changes the database, a backup named `upw_backup_pre_migration_…` is made first, in `/config/backups/`.
 
 Image tags:
 
@@ -87,7 +87,7 @@ Image tags:
 - `edge`: the `main` branch, rebuilt on every change. It may contain unfinished work.
 - `sha-<commit>`: one build of `main`, useful to go back to a known build.
 
-Going back to an older version is not always possible: the database is migrated at startup, and an older version may not read a newer database. Restore the backup made before the upgrade (see below) if needed.
+Going back to an older version is not always possible: the database is migrated at startup, and an older version may not read a newer database. To go back, restore the `pre_migration` backup made by the upgrade (**Administration → System**), then switch to the older image.
 
 ### Data and backups
 

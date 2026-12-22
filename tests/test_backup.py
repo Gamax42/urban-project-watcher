@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import io
 import json
+import sqlite3
+import tempfile
 import zipfile
+from pathlib import Path
 
 import pytest
 
-from upw import backup, db, paths, settings
+from alembic import command
+
+from upw import backup, db, migrate, paths, settings
 from upw.security import load_or_create_secret
 
 
@@ -69,3 +74,47 @@ def test_restore_is_applied_at_the_next_start():
     assert settings.get("general.default_locale") == "fr"
     assert not (paths.restore_dir() / backup.PENDING_NAME).exists()
     assert any("pre_restore" in p.name for p in backup.list_backups())  # the replaced database is kept
+
+
+def _downgrade_to(revision: str) -> None:
+    cfg = migrate.alembic_config()
+    with db.engine().begin() as connection:
+        cfg.attributes["connection"] = connection
+        command.downgrade(cfg, revision)
+
+
+def _revision() -> str | None:
+    with db.engine().connect() as connection:
+        return migrate.MigrationContext.configure(connection).get_current_revision()
+
+
+def test_an_up_to_date_database_is_not_backed_up_at_startup():
+    migrate.migrate_database()
+    assert backup.list_backups() == []
+
+
+def test_the_database_is_backed_up_before_a_migration():
+    _downgrade_to("0002")
+    migrate.migrate_database()
+    assert migrate.pending_upgrade() is None  # migrated to the latest revision
+    [archive] = backup.list_backups()
+    assert "pre_migration" in archive.name
+    with zipfile.ZipFile(archive) as zf, tempfile.TemporaryDirectory() as tmp:
+        zf.extract("upw.db", tmp)
+        conn = sqlite3.connect(Path(tmp) / "upw.db")
+        try:  # the backup holds the database as it was before the migration
+            assert conn.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0002"
+        finally:
+            conn.close()
+
+
+def test_the_database_is_not_migrated_if_the_backup_fails(monkeypatch):
+    _downgrade_to("0002")
+
+    def fail(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(backup, "create_backup", fail)
+    with pytest.raises(OSError):
+        migrate.migrate_database()
+    assert _revision() == "0002"

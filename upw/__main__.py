@@ -1,7 +1,8 @@
 """Entry point: ``python -m upw``.
 
-Startup sequence (spec §12.1): apply a staged restore, open the database, run migrations,
-make sure the secret key exists, start the scheduler and serve the web app with uvicorn.
+Startup sequence (spec §12.1): apply a staged restore, open the database, back it up if a migration
+is pending, run migrations, make sure the secret key exists, start the scheduler and serve the web
+app with uvicorn.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import uvicorn
 from upw import __version__, backup, scheduler, settings
 from upw.db import init_engine
 from upw.logging_setup import setup_logging
-from upw.migrate import upgrade_to_head
+from upw.migrate import migrate_database
 from upw.paths import config_dir, db_path, ensure_dirs
 from upw.scraping.pipeline import ensure_municipalities, mark_interrupted_runs
 from upw.security import load_or_create_secret
@@ -30,7 +31,7 @@ def bootstrap() -> str:
     if backup.apply_pending_restore():
         log.warning("A backup has been restored")
     init_engine(db_path())
-    upgrade_to_head()
+    migrate_database()
     settings.invalidate_cache()
     setup_logging(settings.get("system.log_level"))
     ensure_municipalities()

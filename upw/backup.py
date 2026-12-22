@@ -26,7 +26,7 @@ PENDING_NAME = "pending.zip"
 BACKUP_PREFIX = "upw_backup_"
 
 
-def create_backup(kind: str = "scheduled") -> Path:
+def create_backup(kind: str = "scheduled", prune: bool = True) -> Path:
     backups_dir().mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     target = backups_dir() / f"{BACKUP_PREFIX}{kind}_{stamp}.zip"
@@ -45,7 +45,8 @@ def create_backup(kind: str = "scheduled") -> Path:
                 zf.write(secret_path(), secret_path().name)
             zf.writestr("manifest.json", json.dumps({"version": __version__, "created": stamp, "kind": kind}))
     log.info("Backup created: %s", target.name)
-    prune_backups()
+    if prune:
+        prune_backups()
     return target
 
 

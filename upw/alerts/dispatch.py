@@ -122,7 +122,7 @@ def _deliver(ids: list[int]) -> int:
             return 0
         channel: NotificationChannel = group[0].channel
         ann: Announcement = group[0].announcement
-        message = announcement_message(translator(channel.user.locale), ann, sorted({n.alert.name for n in group}))
+        message = announcement_message(translator(channel.locale), ann, sorted({n.alert.name for n in group}))
         channel_id, channel_type, target = channel.id, channel.type, channel.target
         ids = [n.id for n in group]
 
