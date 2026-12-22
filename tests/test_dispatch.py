@@ -5,6 +5,7 @@ from __future__ import annotations
 from sqlalchemy import select
 
 from tests.helpers import RecordingNotifier
+from upw import settings
 from upw.alerts import notifiers
 from upw.alerts.dispatch import MAX_ATTEMPTS, dispatch_pending
 from upw.db import session_scope
@@ -67,6 +68,19 @@ def test_each_channel_gets_its_own_language(monkeypatch):
     assert dispatch_pending() == 2
     assert email.sent[0][1].fields[0].name == "Address"
     assert discord.sent[0][1].fields[0].name == "Adresse"
+
+
+def test_the_link_to_the_app_can_be_turned_off_per_channel(monkeypatch):
+    settings.set_many({"server.external_url": "https://upw.example.org"})
+    email, discord = RecordingNotifier(), RecordingNotifier()
+    monkeypatch.setitem(notifiers.NOTIFIERS, "email", email)
+    monkeypatch.setitem(notifiers.NOTIFIERS, "discord", discord)
+    make_pending(channel_types=("email", "discord"))
+    with session_scope() as s:
+        s.scalar(select(NotificationChannel).where(NotificationChannel.type == "discord")).include_link = False
+    assert dispatch_pending() == 2
+    assert email.sent[0][1].url.startswith("https://upw.example.org/announcements/")
+    assert discord.sent[0][1].url is None
 
 
 def test_failures_are_retried_then_given_up(monkeypatch):

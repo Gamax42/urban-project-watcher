@@ -229,6 +229,20 @@ def test_channel_and_alert_crud(browser, monkeypatch):
     with session_scope() as s:
         assert s.get(NotificationChannel, channel_id).locale == "fr"
 
+    # The link option is locked while no external URL is configured...
+    assert "disabled title=" in browser.get("/channels").text
+    browser.post(f"/channels/{channel_id}/link", {})
+    with session_scope() as s:
+        assert s.get(NotificationChannel, channel_id).include_link is True
+    # ...and can be turned off and on once it is.
+    settings.set_many({"server.external_url": "https://upw.example.org"})
+    browser.post(f"/channels/{channel_id}/link", {})
+    with session_scope() as s:
+        assert s.get(NotificationChannel, channel_id).include_link is False
+    browser.post(f"/channels/{channel_id}/link", {"include_link": "1"})
+    with session_scope() as s:
+        assert s.get(NotificationChannel, channel_id).include_link is True
+
     resp = browser.post("/alerts/new", {"match_type": "text", "query_text": "  "})
     assert resp.status_code == 400
     resp = browser.post("/alerts/new", {"match_type": "text", "query_text": "Rue de Brumeval 10",

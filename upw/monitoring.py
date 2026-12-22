@@ -13,6 +13,7 @@ from enum import StrEnum
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from upw.alerts.dispatch import for_channel
 from upw.alerts.notifiers import Message, MessageField, get_notifier
 from upw.anomalies import DIGEST_KINDS, LABELS
 from upw.db import session_scope, utcnow
@@ -44,10 +45,10 @@ def notify_admins(build: Callable[[Translator], Message]) -> int:
     sent = 0
     with session_scope() as s:
         admins = s.scalars(select(User).where(User.role == Role.ADMIN, User.is_active.is_(True))).all()
-        targets = [(c.locale, c.type, c.target) for a in admins for c in a.channels if c.enabled]
-    for locale, ctype, target in targets:
+        targets = [(c.locale, c.include_link, c.type, c.target) for a in admins for c in a.channels if c.enabled]
+    for locale, include_link, ctype, target in targets:
         try:
-            get_notifier(ctype).send(target, build(translator(locale)))
+            get_notifier(ctype).send(target, for_channel(build(translator(locale)), include_link))
             sent += 1
         except Exception as exc:
             log.warning("Admin notification via %s failed: %s", ctype, exc)

@@ -591,8 +591,6 @@ msgstr "Aucune sauvegarde pour l'instant."
 msgid "No channel yet."
 msgstr "Aucun canal pour l'instant."
 
-msgid "No external URL is configured: notifications are sent without a link to the announcement."
-msgstr "Aucune URL externe n'est configurée : les notifications sont envoyées sans lien vers l'annonce."
 
 msgid "No held alert."
 msgstr "Aucune alerte retenue."
@@ -1332,3 +1330,15 @@ msgstr "Langue des messages envoyés sur ce canal."
 
 msgid "The channel language has been saved."
 msgstr "La langue du canal a été enregistrée."
+
+msgid "Link"
+msgstr "Lien"
+
+msgid "Include a link to Urban Project Watcher"
+msgstr "Inclure un lien vers Urban Project Watcher"
+
+msgid "Available once an administrator sets the external URL in the settings."
+msgstr "Disponible dès qu'un administrateur a configuré l'URL externe dans les paramètres."
+
+msgid "The channel has been saved."
+msgstr "Le canal a été enregistré."

@@ -74,9 +74,16 @@ def test_message(tr: Translator) -> Message:
     )
 
 
-def send_test(channel_type: str, target: str, locale: str) -> None:
+def for_channel(message: Message, include_link: bool) -> Message:
+    """Drop the link to the app if the channel does not want it (other links are kept)."""
+    if not include_link:
+        message.url = None
+    return message
+
+
+def send_test(channel_type: str, target: str, locale: str, include_link: bool = True) -> None:
     """Raise NotifierError on failure."""
-    get_notifier(channel_type).send(target, test_message(translator(locale)))
+    get_notifier(channel_type).send(target, for_channel(test_message(translator(locale)), include_link))
 
 
 def send_alert_test(channel: NotificationChannel, ann: Announcement, alert_name: str, locale: str) -> None:
@@ -89,7 +96,7 @@ def send_alert_test(channel: NotificationChannel, ann: Announcement, alert_name:
     message.title = tr("[Test] %(title)s", title=message.title)
     message.lines.insert(0, tr("This is a test notification: this announcement already matches your alert, "
                                "it is not new."))
-    get_notifier(channel.type).send(channel.target, message)
+    get_notifier(channel.type).send(channel.target, for_channel(message, channel.include_link))
 
 
 def dispatch_pending() -> int:
@@ -122,7 +129,8 @@ def _deliver(ids: list[int]) -> int:
             return 0
         channel: NotificationChannel = group[0].channel
         ann: Announcement = group[0].announcement
-        message = announcement_message(translator(channel.locale), ann, sorted({n.alert.name for n in group}))
+        message = for_channel(announcement_message(translator(channel.locale), ann, sorted({n.alert.name for n in group})),
+                              channel.include_link)
         channel_id, channel_type, target = channel.id, channel.type, channel.target
         ids = [n.id for n in group]
 

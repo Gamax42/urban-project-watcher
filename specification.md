@@ -390,6 +390,7 @@ notification_channel
   id, user_id → user, type (email | discord)
   target (adresse email ou URL de webhook), label, enabled, verified_at
   locale (en | fr, initialisée à la langue du compte du propriétaire)
+  include_link (lien vers l'application dans les messages, vrai par défaut)
 
 alert
   id, user_id → user, name, enabled
@@ -563,7 +564,7 @@ Ils sont stockés dans `/config`. Chacun peut être **forcé par une variable d'
 | Système | Niveau de log | `info` | |
 | Système | Intervalle et rétention des sauvegardes | 1 jour / 14 | |
 
-**URL externe.** Les pages de l'application n'utilisent que des liens **relatifs** : elle fonctionne donc indifféremment via `http://<ip-du-serveur>:8785` ou via le domaine HTTPS, sans configuration. L'URL externe ne sert qu'aux **liens absolus des notifications** (emails, Discord). Si elle est vide, les notifications sont envoyées sans lien et l'administration affiche un avertissement.
+**URL externe.** Les pages de l'application n'utilisent que des liens **relatifs** : elle fonctionne donc indifféremment via `http://<ip-du-serveur>:8785` ou via le domaine HTTPS, sans configuration. L'URL externe ne sert qu'aux **liens absolus des notifications** (emails, Discord). Si elle est vide, les notifications sont envoyées sans lien. Chaque canal peut aussi refuser ce lien (option « Inclure un lien vers Urban Project Watcher », activée par défaut) ; tant que l'URL externe est vide, l'option est grisée et ne peut pas être modifiée. Les autres liens (OpenStreetMap) restent toujours présents.
 
 **Secrets.** La clé de signature des sessions est **générée automatiquement** au premier démarrage et conservée dans `/config`. Le mot de passe SMTP et les URLs de webhooks Discord sont stockés dans `/config`, comme le font les *arr. Le dossier ne doit donc pas être partagé. Aucun secret dans l'image ni dans le dépôt.
 

@@ -4,7 +4,7 @@
 <h1>{{ _("Notification channels") }}</h1>
 <p class="muted">{{ _("Channels are where your alerts are delivered. Choose them for each alert.") }}</p>
 <table>
-  <thead><tr><th>{{ _("Type") }}</th><th>{{ _("Name") }}</th><th>{{ _("Destination") }}</th><th>{{ _("Language") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
+  <thead><tr><th>{{ _("Type") }}</th><th>{{ _("Name") }}</th><th>{{ _("Destination") }}</th><th>{{ _("Language") }}</th><th>{{ _("Link") }}</th><th>{{ _("Status") }}</th><th></th></tr></thead>
   <tbody>
   {% for c in channels %}
   <tr>
@@ -19,6 +19,13 @@
         </select>
       </form>
     </td>
+    <td>
+      <form method="post" action="{{ url('/channels/' ~ c.id ~ '/link') }}" class="inline" data-autosubmit>
+        {{ m.csrf() }}
+        <input type="checkbox" role="switch" name="include_link" value="1" aria-label="{{ _('Include a link to Urban Project Watcher') }}"
+               {% if links_available %}title="{{ _('Include a link to Urban Project Watcher') }}"{% if c.include_link %} checked{% endif %}{% else %}disabled title="{{ _('Available once an administrator sets the external URL in the settings.') }}"{% endif %}>
+      </form>
+    </td>
     <td>{{ _("Enabled") if c.enabled else _("Disabled") }}</td>
     <td class="nowrap">
       <button class="small outline" hx-post="{{ url('/channels/' ~ c.id ~ '/test') }}" hx-target="#test-{{ c.id }}">{{ _("Send a test") }}</button>
@@ -28,7 +35,7 @@
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="6" class="muted">{{ _("No channel yet.") }}</td></tr>
+  <tr><td colspan="7" class="muted">{{ _("No channel yet.") }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -52,6 +59,12 @@
       <small>{{ _("Language of the messages sent to this channel.") }}</small>
     </label>
   </div>
+  <label class="switch-field">
+    <input type="checkbox" role="switch" name="include_link" value="1"
+           {% if links_available %}{% if form.include_link %}checked{% endif %}{% else %}disabled{% endif %}>
+    {{ _("Include a link to Urban Project Watcher") }}
+    {% if not links_available %}<small class="help muted">{{ _("Available once an administrator sets the external URL in the settings.") }}</small>{% endif %}
+  </label>
   <label>{{ _("Email address or Discord webhook URL") }}<input type="text" name="target" value="{{ form.target or '' }}" required></label>
   <details>
     <summary>{{ _("How to get a Discord webhook URL?") }}</summary>

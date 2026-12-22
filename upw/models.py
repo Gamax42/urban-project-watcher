@@ -340,8 +340,8 @@ class NotificationChannel(Base):
     type: Mapped[str] = mapped_column(String(20))  # email | discord
     target: Mapped[str] = mapped_column(Text)
     label: Mapped[str] = mapped_column(String(200), default="")
-    # Language of the messages sent to this channel, chosen when it is added (account language by default).
     locale: Mapped[str] = mapped_column(String(10), default="en")
+    include_link: Mapped[bool] = mapped_column(Boolean, default=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

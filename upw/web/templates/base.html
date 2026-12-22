@@ -60,9 +60,6 @@
   </header>
   <main class="{% block main_class %}container{% endblock %}">
     {% if user and user.is_admin %}
-      {% if external_url_missing %}
-      <p class="notice warning">{{ _("No external URL is configured: notifications are sent without a link to the announcement.") }} <a href="{{ url('/admin/settings') }}">{{ _("Settings") }}</a></p>
-      {% endif %}
       {% if full_scrape_disabled %}
       <p class="notice warning">{{ _("Pagination is disabled: only the first page of each site is read, so removals and changes to older announcements are not detected.") }}</p>
       {% endif %}

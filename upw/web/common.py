@@ -208,7 +208,6 @@ def render(
         "locale": tr.locale,
         "locales": [(code, LOCALE_NAMES[code]) for code in LOCALES],
         "version": __version__,
-        "external_url_missing": not settings.external_url(),
         "full_scrape_disabled": not settings.get("scraping.full_enabled"),
     }
     if context:

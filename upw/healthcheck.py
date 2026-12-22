@@ -23,8 +23,9 @@ def configured(key: str, default):
         finally:
             conn.close()
         if row and row[0] is not None:
-            return json.loads(row[0])
-    except sqlite3.Error:
+            value = row[0]
+            return json.loads(value) if isinstance(value, (str, bytes)) else value
+    except (sqlite3.Error, ValueError):
         pass
     return default
 
