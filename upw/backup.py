@@ -13,7 +13,7 @@ import shutil
 import sqlite3
 import tempfile
 import zipfile
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from upw import __version__, settings
@@ -54,6 +54,13 @@ def list_backups() -> list[Path]:
     if not backups_dir().exists():
         return []
     return sorted(backups_dir().glob(f"{BACKUP_PREFIX}*.zip"), key=lambda p: p.stat().st_mtime, reverse=True)
+
+
+def last_scheduled_backup() -> datetime | None:
+    for path in list_backups():  # newest first
+        if path.name.startswith(f"{BACKUP_PREFIX}scheduled_"):
+            return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+    return None
 
 
 def prune_backups() -> None:

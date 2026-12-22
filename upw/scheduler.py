@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -20,6 +20,13 @@ from upw.scraping import pipeline
 log = logging.getLogger(__name__)
 
 _scheduler: BackgroundScheduler | None = None
+
+# Wait before running a task that is already due. The full scrape goes first: when both are due, the
+# quick one is skipped if the full one is still running, and the full one reads the first page anyway.
+FULL_DELAY = timedelta(seconds=30)
+QUICK_DELAY = timedelta(seconds=90)
+BACKUP_DELAY = timedelta(minutes=5)
+CLEANUP_DELAY = timedelta(minutes=10)
 
 TASK_LABELS: dict[str, str] = {
     "quick": N_("Quick scrape (first page)"),
@@ -67,30 +74,50 @@ def _municipalities() -> list[str]:
         return [m.code for m in s.scalars(select(Municipality).where(Municipality.enabled.is_(True)))]
 
 
-def _never_ran(code: str) -> bool:
+def _last_scrape(code: str, *modes: RunMode) -> datetime | None:
+    """Start of the last scrape in one of these modes. Failed runs count, so that restarts do not
+    repeat requests to a site in trouble."""
     with session_scope() as s:
-        count = s.scalar(
-            select(func.count(ScrapeRun.id)).join(Municipality).where(Municipality.code == code)
+        last = s.scalar(
+            select(func.max(ScrapeRun.started_at)).join(Municipality)
+            .where(Municipality.code == code, ScrapeRun.mode.in_(modes))
         )
-        return not count
+    return last.replace(tzinfo=timezone.utc) if last else None
 
 
-def _add_jobs(sched: BackgroundScheduler, startup: bool) -> None:
+def _next_run(last: datetime | None, interval: timedelta, delay: timedelta) -> datetime:
+    """One interval after the last run, or after a short delay if that is already past.
+
+    The schedule lives in memory: counting from the last run keeps a restart from postponing it.
+    """
     now = datetime.now(display_timezone())
+    if last is None:
+        return now + delay
+    return max(min(last, now) + interval, now + delay).astimezone(display_timezone())
+
+
+def _add_jobs(sched: BackgroundScheduler) -> None:
     for code in _municipalities():
-        quick_h = max(0.25, float(settings.get("scraping.quick_interval_hours")))
-        first_quick = now + timedelta(seconds=30 if startup and _never_ran(code) else quick_h * 3600)
-        sched.add_job(_quick, "interval", args=[code], id=f"quick:{code}", hours=quick_h, jitter=300,
-                      next_run_time=first_quick, replace_existing=True)
+        quick = timedelta(hours=max(0.25, float(settings.get("scraping.quick_interval_hours"))))
+        # A full scrape reads the first page too, so it counts as a quick one.
+        last_quick = _last_scrape(code, RunMode.QUICK, RunMode.FULL)
+        sched.add_job(_quick, "interval", args=[code], id=f"quick:{code}", seconds=quick.total_seconds(),
+                      jitter=300, next_run_time=_next_run(last_quick, quick, QUICK_DELAY),
+                      replace_existing=True)
         if settings.get("scraping.full_enabled"):
-            full_h = max(1.0, float(settings.get("scraping.full_interval_hours")))
-            sched.add_job(_full, "interval", args=[code], id=f"full:{code}", hours=full_h, jitter=600,
-                          next_run_time=now + timedelta(hours=full_h), replace_existing=True)
+            full = timedelta(hours=max(1.0, float(settings.get("scraping.full_interval_hours"))))
+            sched.add_job(_full, "interval", args=[code], id=f"full:{code}", seconds=full.total_seconds(),
+                          jitter=600, next_run_time=_next_run(_last_scrape(code, RunMode.FULL), full, FULL_DELAY),
+                          replace_existing=True)
     sched.add_job(_geocode, "interval", id="geocode", hours=1, replace_existing=True)
     sched.add_job(_dispatch, "interval", id="dispatch", minutes=5, replace_existing=True)
-    sched.add_job(_backup, "interval", id="backup",
-                  days=max(1, int(settings.get("system.backup_interval_days"))), replace_existing=True)
-    sched.add_job(_cleanup, "interval", id="cleanup", hours=24, replace_existing=True)
+    backup_every = timedelta(days=max(1, int(settings.get("system.backup_interval_days"))))
+    sched.add_job(_backup, "interval", id="backup", days=backup_every.days,
+                  next_run_time=_next_run(backup.last_scheduled_backup(), backup_every, BACKUP_DELAY),
+                  replace_existing=True)
+    # Cheap and safe to repeat, so there is no need to record when it last ran.
+    sched.add_job(_cleanup, "interval", id="cleanup", hours=24,
+                  next_run_time=_next_run(None, timedelta(hours=24), CLEANUP_DELAY), replace_existing=True)
 
 
 def start() -> BackgroundScheduler:
@@ -100,7 +127,7 @@ def start() -> BackgroundScheduler:
         job_defaults={"coalesce": True, "max_instances": 1, "misfire_grace_time": 3600},
         executors={"default": {"type": "threadpool", "max_workers": 4}},
     )
-    _add_jobs(sched, startup=True)
+    _add_jobs(sched)
     sched.start()
     _scheduler = sched
     log.info("Scheduler started with %d jobs", len(sched.get_jobs()))
@@ -121,7 +148,7 @@ def reschedule() -> None:
     previous = {job.id: job.next_run_time for job in _scheduler.get_jobs()}
     for job in _scheduler.get_jobs():
         job.remove()
-    _add_jobs(_scheduler, startup=False)
+    _add_jobs(_scheduler)
     for job in _scheduler.get_jobs():
         if job.id.startswith("quick:") and previous.get(job.id):
             job.modify(next_run_time=min(previous[job.id], job.next_run_time))

@@ -88,6 +88,7 @@ Chaque connecteur propose deux modes d'exécution :
 | **Complet** | Toutes les pages | **1 fois par jour** + import initial | Détecter les modifications d'annonces plus anciennes et les retraits |
 
 - Les deux fréquences se règlent dans les paramètres (§11.2). Un décalage aléatoire de quelques minutes est ajouté.
+- La prochaine exécution est calculée à partir de la **dernière exécution enregistrée** (y compris manuelle ou en échec), et non du démarrage de l'application : un redémarrage ne la reporte pas. Si elle est déjà en retard au démarrage, elle est lancée peu après. Une exécution complète compte aussi comme une exécution rapide. Les sauvegardes automatiques suivent la même règle, à partir de la dernière sauvegarde automatique.
 - Boutons « Lancer maintenant » (rapide / complet) dans l'administration.
 - Une seule exécution à la fois par commune (verrou).
 - Scraping poli :
