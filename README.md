@@ -80,7 +80,14 @@ docker compose up -d
 
 The database is migrated automatically at startup.
 
-The `latest` tag follows the `main` branch. To stay on a given release, replace `latest` with its version number, when one has been published.
+Image tags:
+
+- `latest`: the most recent release. This is the recommended tag.
+- `0.2.0`, `0.2`: a given release, or the newest patch of a release line. Use one to choose when you upgrade.
+- `edge`: the `main` branch, rebuilt on every change. It may contain unfinished work.
+- `sha-<commit>`: one build of `main`, useful to go back to a known build.
+
+Going back to an older version is not always possible: the database is migrated at startup, and an older version may not read a newer database. Restore the backup made before the upgrade (see below) if needed.
 
 ### Data and backups
 
@@ -151,88 +158,13 @@ In Discord, open the settings of the channel that should receive alerts and go t
 
 ## Development
 
-Dependencies are locked in `uv.lock`, so that every build installs the same versions. With [uv](https://docs.astral.sh/uv/), the commands below create the virtual environment with the locked versions and the development dependencies, start the application, and run the tests:
-
 ```sh
 uv sync
-uv run python -m upw                    # http://localhost:8785, data in ./config
+uv run python -m upw        # http://localhost:8785, data in ./config
 uv run python -m pytest
 ```
 
-After changing the dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock` with the change. `uv lock --upgrade` moves every dependency to its latest allowed version.
-
-`python -m upw --dev` restarts the application when a Python or translation file changes. Templates, CSS and JavaScript changes only need a page refresh. `--no-scheduler` starts the web interface without any scheduled task.
-
-To build and run the Docker image from the source code:
-
-```sh
-docker build -t urban-project-watcher:dev .
-docker run --rm -p 8785:8785 -v "$PWD/config:/config" urban-project-watcher:dev
-```
-
-### Publishing the image
-
-`.github/workflows/docker.yml` runs the tests, builds the image, checks that it starts, and publishes it to `ghcr.io/gamax42/urban-project-watcher`:
-
-- a push to `main` updates `latest`;
-- a tag such as `v0.2.0` publishes `0.2.0` and `0.2`. Set the same version in `pyproject.toml` and `upw/__init__.py` first;
-- a pull request is tested and built, but not published.
-
-### Project layout
-
-
-```
-upw/
-  connectors/     one module per municipality (fetch + parse into RawAnnouncement)
-  normalize/      text, address, date and file number normalisation, and of whole announcements
-  scraping/       pipeline (fetch → normalise → change detection → geocoding → alerts)
-  alerts/         alert matching, delivery and notifiers (email, Discord)
-  web/            FastAPI app, routes (admin/ for the administration), templates, static files
-  migrations/     Alembic migrations, applied automatically at startup
-  translations/   gettext catalogues (.po, compiled in memory at startup)
-  models.py       database models, and the enums of their status columns
-  settings.py     setting definitions with their labels, stored in the database
-  anomalies.py    anomaly kinds (labels, digest) and recording
-  corrections.py  manual corrections by administrators
-  geocoding.py    Nominatim client and geocoding passes
-  monitoring.py   run conditions and administrator notifications
-  scheduler.py    scheduled tasks, and `run_now` for background work started from the web
-  progress.py     live progress and log of scrape runs
-tests/            unit and end-to-end tests, with saved copies of the Liège pages
-```
-
-### Database changes
-
-Change `upw/models.py`, then generate a migration. The command below migrates `./config/upw.db` to the latest revision, compares it with the models, and writes a new file to `upw/migrations/versions/`:
-
-```sh
-.venv/bin/python -m upw.migrate "describe the change"
-```
-
-### Translations
-
-Source strings are written in English and marked with `_()` in templates, and with `tr()`, `gettext()` or `N_()` in Python. To find new strings:
-
-```sh
-.venv/bin/pybabel extract -F babel.cfg -k N_ -k tr -k ngettext:1,2 --no-location -o messages.pot .
-.venv/bin/pybabel update -i messages.pot -d upw/translations -D messages --no-fuzzy-matching
-```
-
-Then translate the new entries in `upw/translations/fr/LC_MESSAGES/messages.po`. No compilation step is needed. `tests/test_i18n.py` fails if a string is missing from a catalogue.
-
-To add a language, create `upw/translations/<code>/LC_MESSAGES/messages.po` (`pybabel init -l <code> ...`) and add the code to `LOCALES` in `upw/i18n.py`.
-
-### Adding a municipality
-
-1. Create `upw/connectors/<code>.py` with a class implementing the `Connector` protocol from `upw/connectors/base.py`:
-   - `code`, `name`, `city`, `list_url`, `default_crawl_delay`;
-   - `bbox`, the territory's bounding box, used to keep geocoding results inside the municipality;
-   - `fetch(mode, fetcher)`, which reads the first page (`quick`) or every page (`full`) through the polite fetcher;
-   - `parse(pages, complete)`, which turns pages into `RawAnnouncement` objects and reports problems as `SourceWarning`. It must work on archived pages so that data can be reprocessed.
-2. Register it in `upw/connectors/__init__.py`.
-3. Save copies of real pages under `tests/fixtures/` and add parser tests.
-
-Connectors only extract data. Normalisation, change detection, geocoding and alerts are shared.
+Development notes (project layout, conventions, migrations, translations, adding a municipality, releases) are in [CLAUDE.md](CLAUDE.md). The expected behaviour is described in [specification.md](specification.md) (in French).
 
 ## Etiquette
 

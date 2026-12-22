@@ -1,7 +1,7 @@
 # Test the application, build the Docker image, check that it starts, and publish it to
 # the GitHub Container Registry:
-#   push to main     -> latest
-#   tag vX.Y.Z       -> X.Y.Z and X.Y
+#   push to main     -> edge and sha-<commit>
+#   tag vX.Y.Z       -> X.Y.Z, X.Y and latest (latest is not moved by pre-releases such as v1.0.0-rc.1)
 #   pull request     -> build and check only, nothing is published
 name: Docker image
 
@@ -66,11 +66,12 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
-          flavor: latest=false
+          flavor: latest=auto
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=edge,branch=main
+            type=sha,enable=${{ github.ref == 'refs/heads/main' }}
           labels: |
             org.opencontainers.image.licenses=GPL-3.0-or-later
 

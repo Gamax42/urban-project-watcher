@@ -575,7 +575,7 @@ Ils sont stockés dans `/config`. Chacun peut être **forcé par une variable d'
 - Au démarrage : migrations Alembic, génération de la clé secrète si absente, puis lancement d'uvicorn (1 worker, nécessaire pour le scheduler in-process).
 - Un seul volume, **`/config`** : base, paramètres, journaux, sauvegardes.
 - `HEALTHCHECK` sur `/ping` (pas d'authentification, répond `{"status":"OK"}`).
-- Image publiée sur **GitHub Container Registry** (`ghcr.io/gamax42/urban-project-watcher`) par GitHub Actions, après les tests et une vérification du démarrage : `latest` à chaque push sur `main`, `X.Y.Z` et `X.Y` pour un tag `vX.Y.Z`. Architecture cible : **amd64**.
+- Image publiée sur **GitHub Container Registry** (`ghcr.io/gamax42/urban-project-watcher`) par GitHub Actions, après les tests et une vérification du démarrage : `X.Y.Z`, `X.Y` et `latest` pour un tag `vX.Y.Z` (`latest` désigne donc la dernière version publiée, pas `main`) ; `edge` et `sha-<commit>` à chaque push sur `main`. Architecture cible : **amd64**.
 
 ### 12.2 docker-compose.yml (principe)
 
